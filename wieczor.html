@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<title>Wieczór</title>
+<script>window.H0 = location.hash;</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#17212b);--fg:var(--tg-theme-text-color,#f5f5f5);--hint:var(--tg-theme-hint-color,#8a9bb0);
+--card:var(--tg-theme-secondary-bg-color,#232e3c);--acc:var(--tg-theme-button-color,#3390ec);--acc-fg:var(--tg-theme-button-text-color,#fff);
+--line:color-mix(in srgb,var(--hint) 35%,transparent);--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;padding:14px 14px 90px}
+h1{font-size:20px;font-weight:600;margin:4px 2px 14px}
+.lab{color:var(--hint);font-size:13px;margin:16px 4px 7px;display:flex;justify-content:space-between}
+.lab i{font-style:normal;color:var(--ok)}
+.card{background:var(--card);border-radius:14px;padding:4px 14px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:50px;gap:12px}
+.row+.row{border-top:1px solid var(--line)}
+.seg{display:flex;background:color-mix(in srgb,var(--hint) 18%,transparent);border-radius:10px;padding:3px}
+.seg button,.chips button{border:0;background:transparent;color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+.seg button{padding:7px 14px;border-radius:8px;min-width:64px}
+.seg button.on{background:var(--acc);color:var(--acc-fg)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{padding:9px 13px;border-radius:20px;border:1px solid var(--line)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+input[type=time]{font:inherit;font-size:15px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:20px;padding:7px 12px;min-width:104px}
+input[type=time].on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:1px solid var(--line);background:var(--card);color:var(--hint);border-radius:12px;padding:12px 4px;font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tile b{font-weight:500}
+.tile.on{border-color:var(--ok);color:var(--fg);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.tile small{font-size:11px;color:var(--hint);min-height:13px}
+.sw{width:51px;height:31px;border-radius:16px;border:0;background:color-mix(in srgb,var(--hint) 35%,transparent);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--bad)}.sw.on::after{left:22px}
+textarea{width:100%;min-height:64px;background:var(--card);color:var(--fg);border:0;border-radius:14px;padding:12px 14px;font:inherit;resize:none}
+#save{display:none;position:fixed;left:14px;right:14px;bottom:14px;padding:15px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-fg);font:inherit;font-weight:600}
+#err{color:var(--bad);text-align:center;margin-top:30px}
+.saved{color:var(--ok);font-size:12px}
+</style>
+</head>
+<body>
+<h1 id="title">Wieczór</h1>
+<div id="app"></div>
+<div id="err"></div>
+<button id="save">Zapisz</button>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+let S = null;
+// Telegram dopisuje do „#” swoje parametry (po „?” albo „&”) - bierzemy tylko naszą część sprzed nich
+try { S = JSON.parse(decodeURIComponent((window.H0 || location.hash).slice(1).split(/[?&]/)[0])); } catch (e) {}
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const tick = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+const val = {};
+
+function seg(key, label, opts) {
+  const done = S.done[key];
+  const r = $(`<div class="row"><span>${label}${done ? ' <span class="saved">zapisane</span>' : ""}</span><div class="seg"></div></div>`);
+  const box = r.querySelector(".seg");
+  val[key] = done || S.u[key] || null;
+  for (const [v, t] of opts) {
+    const b = $(`<button>${t}</button>`);
+    b.classList.toggle("on", val[key] === v);
+    b.onclick = () => { val[key] = v; box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); tick(); };
+    box.appendChild(b);
+  }
+  return r;
+}
+
+function times(key, label, opts) {
+  const done = S.done[key];
+  const wrap = $(`<div><div class="lab"><span>${label}</span>${done ? "<i>zapisane</i>" : ""}</div><div class="chips"></div></div>`);
+  const box = wrap.querySelector(".chips");
+  const tm = $('<input type="time" aria-label="Godzina">');
+  val[key] = done || null;
+  const mark = () => {
+    box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === val[key]));
+    tm.classList.toggle("on", /^\d\d:\d\d$/.test(val[key] || ""));
+  };
+  for (const [v, t] of opts) {
+    const b = $(`<button data-v="${v}">${t}</button>`);
+    b.onclick = () => { val[key] = val[key] === v ? null : v; tm.value = ""; mark(); tick(); };
+    box.appendChild(b);
+  }
+  if (/^\d\d:\d\d$/.test(done || "")) tm.value = done;
+  tm.onchange = () => { val[key] = tm.value || null; mark(); };
+  box.appendChild(tm);
+  mark();
+  return wrap;
+}
+
+function render() {
+  if (!S || !S.d) { document.getElementById("err").textContent = "Otwórz to okno przyciskiem pod wiadomością wieczorną bota."; return; }
+  const [y, m, d] = S.d.split("-");
+  document.getElementById("title").textContent = `Wieczór · ${d}.${m}`;
+  const app = document.getElementById("app");
+  const card = $('<div class="card"></div>');
+  card.append(seg("alkohol", "Alkohol", [["nie", "Nie"], ["tak", "Tak"]]),
+              seg("melisa", "Melisa", [["nie", "Nie"], ["tak", "Tak"]]),
+              seg("partner", "Spanie", [["sam", "Sam"], ["zkims", "Z kimś"]]));
+  app.append(card,
+    times("kawa", "Ostatnia kawa", [["do12", "do 12"], ["12-15", "12–15"], ["po15", "po 15"], ["brak", "bez kawy"]]),
+    times("posilek", "Ostatni posiłek", [["przed19", "do 19"], ["19-21", "19–21"], ["po21", "po 21"]]));
+  app.appendChild($('<div class="lab"><span>Suplementy</span></div>'));
+  const grid = $('<div class="grid"></div>');
+  for (const [k, name] of S.s) {
+    const done = S.done[k] === "tak";
+    val[k] = done || S.y.includes(k) ? "tak" : null;
+    const t = $(`<button class="tile"><b>${esc(name)}</b><small>${done ? "zapisane" : S.y.includes(k) ? "jak wczoraj" : ""}</small></button>`);
+    t.classList.toggle("on", !!val[k]);
+    t.onclick = () => { if (done) return; val[k] = val[k] ? null : "tak"; t.classList.toggle("on", !!val[k]); tick(); };
+    grid.appendChild(t);
+  }
+  app.appendChild(grid);
+  const heart = $('<div class="card" style="margin-top:16px"><div class="row"><span>Serce nierówne</span><button class="sw" aria-label="Serce nierówne"></button></div></div>');
+  const sw = heart.querySelector(".sw");
+  sw.onclick = () => { val.serce = val.serce ? null : "tak"; sw.classList.toggle("on", !!val.serce); tick(); };
+  app.appendChild(heart);
+  if (!S.j) {
+    app.appendChild($('<div class="lab"><span>Jak minął dzień? (do dziennika, nieobowiązkowe)</span></div>'));
+    app.appendChild($('<textarea id="note" maxlength="1500" placeholder="Jedno zdanie"></textarea>'));
+  }
+}
+
+function payload() {
+  const e = {};
+  for (const [k, v] of Object.entries(val)) if (v && S.done[k] !== v) e[k] = v;
+  const n = (document.getElementById("note") || {}).value || "";
+  return JSON.stringify({d: S.d, e, ...(n.trim() ? {n: n.trim()} : {})});
+}
+
+function save() {
+  const p = payload();
+  if (tg && tg.platform !== "unknown" && tg.sendData) { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); tg.sendData(p); }
+  else document.getElementById("err").textContent = "Podgląd poza Telegramem: " + p;
+}
+
+render();
+if (tg) { tg.ready(); tg.expand(); }
+if (S && S.d) {
+  if (tg && tg.MainButton && tg.platform !== "unknown") { tg.MainButton.setText("Zapisz"); tg.MainButton.onClick(save); tg.MainButton.show(); }
+  else { const b = document.getElementById("save"); b.style.display = "block"; b.onclick = save; }
+}
+</script>
+</body>
+</html>
