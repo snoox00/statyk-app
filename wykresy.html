@@ -8,37 +8,50 @@
 <script>window.H0 = location.hash;</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#17212b);--fg:var(--tg-theme-text-color,#f5f5f5);--hint:var(--tg-theme-hint-color,#8a9bb0);
---card:var(--tg-theme-secondary-bg-color,#232e3c);--acc:var(--tg-theme-button-color,#3390ec);--acc-fg:var(--tg-theme-button-text-color,#fff);
---line:color-mix(in srgb,var(--hint) 28%,transparent);--ok:#22c55e;--amb:#eab308;--bad:#ef4444;--vio:#a78bfa}
+:root{--bg:var(--tg-theme-bg-color,#0f1218);--fg:var(--tg-theme-text-color,#f5f5f5);--hint:var(--tg-theme-hint-color,#8a9bb0);
+--card:var(--tg-theme-secondary-bg-color,#1b2230);--acc:var(--tg-theme-button-color,#3390ec);--acc-fg:var(--tg-theme-button-text-color,#fff);
+--line:color-mix(in srgb,var(--hint) 22%,transparent);--ok:#22c55e;--amb:#eab308;--bad:#ef4444;--vio:#a78bfa;--c1:#5eead4;--c2:#60a5fa}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.35 -apple-system,system-ui,sans-serif;padding:10px 12px 30px;-webkit-user-select:none;user-select:none}
 .tabs{display:flex;background:color-mix(in srgb,var(--hint) 16%,transparent);border-radius:11px;padding:3px;gap:2px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:7px 0;border-radius:8px;cursor:pointer}
 .tabs button.on{background:var(--acc);color:var(--acc-fg)}
-.rng{display:flex;gap:6px;margin:10px 0 8px}
-.rng button,.lifts button{border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;padding:5px 11px;border-radius:16px;cursor:pointer}
-.rng button.on,.lifts button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
-.lifts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.info{background:var(--card);border-radius:14px;padding:10px 14px;min-height:64px;margin-bottom:10px}
+.rng{display:flex;gap:6px;margin:10px 0 8px;overflow-x:auto;scrollbar-width:none}
+.rng button,.chips button{border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;padding:5px 11px;border-radius:16px;cursor:pointer;white-space:nowrap}
+.rng button.on,.chips button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.info{background:var(--card);border-radius:14px;padding:10px 14px;min-height:66px;margin-bottom:10px}
 .info .dt{color:var(--hint);font-size:12px}
 .info .big{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .info .sub{font-size:13px;color:var(--hint);font-variant-numeric:tabular-nums}
 .ch{background:var(--card);border-radius:14px;padding:8px 6px 4px 10px;margin-bottom:10px;touch-action:pan-y}
-.ch h3{font-size:12px;font-weight:500;color:var(--hint);margin:2px 0 2px 2px}
+.ch h3{font-size:12px;font-weight:500;color:var(--hint);margin:2px 0 4px 2px}
 svg{display:block;width:100%;overflow:visible}
 svg text{fill:var(--hint);font-size:10px;font-variant-numeric:tabular-nums}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+svg text.bub{fill:var(--fg);font-size:13px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .stats div{background:var(--card);border-radius:12px;padding:8px 10px}
 .stats b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .stats span{font-size:11px;color:var(--hint)}
+.sec{font-size:13px;color:var(--hint);margin:18px 4px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ctl{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--hint)}
+.ctl label b{color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{padding:5px 4px;text-align:right}td:first-child,th:first-child{text-align:left}
+th{color:var(--hint);font-weight:500;font-size:11px}
+tr+tr td{border-top:1px solid var(--line)}
+.note{font-size:12px;color:var(--hint);margin:4px 4px 10px}
 #err{color:var(--bad);text-align:center;margin-top:40px}
+#load{color:var(--hint);text-align:center;margin-top:40px}
 </style>
 </head>
 <body>
 <div class="tabs" id="tabs"></div>
 <div class="rng" id="rng"></div>
 <div id="view"></div>
+<div id="load">Wczytuję dane…</div>
 <div id="err"></div>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
@@ -46,161 +59,291 @@ const NS = "http://www.w3.org/2000/svg";
 const MON = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
 const DNI = ["nd","pn","wt","śr","cz","pt","sb"];
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const fmt = (x, nd = 0) => x == null ? "–" : x.toLocaleString("pl-PL", {minimumFractionDigits: nd, maximumFractionDigits: nd});
+const fmt = (x, nd = 0) => x == null || isNaN(x) ? "–" : (+x).toLocaleString("pl-PL", {minimumFractionDigits: nd, maximumFractionDigits: nd});
+const sgn = (x, nd = 1) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), nd);
 const hm = (m) => { if (m == null) return "–"; m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const hdur = (m) => m == null ? "–" : `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")}`;
-let S, N, T0, tab = "waga", range = 90, lift = 0;
+let S, N, T0, tab = "waga", range = 90, lift = 0, uid = 0;
+let fk = null, fc = 0;  // prognoza: indeks limitu kcal, indeks cardio
 
 function dayOf(i) { const d = new Date(T0); d.setDate(d.getDate() + i); return d; }
-function dstr(i) { const d = dayOf(i); return `${DNI[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; }
-function avg(a) { const v = a.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; }
+const dd = (d) => `${d.getDate()} ${MON[d.getMonth()]}`;
+const dstr = (i) => { const d = dayOf(i); return `${DNI[d.getDay()]} ${dd(d)}${d.getFullYear() !== dayOf(N - 1).getFullYear() ? " " + d.getFullYear() : ""}`; };
+function mean(a) { const v = a.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; }
 function roll(a, k = 7, min = 3) { return a.map((_, i) => { const w = a.slice(Math.max(0, i - k + 1), i + 1).filter((x) => x != null); return w.length >= min ? w.reduce((s, x) => s + x, 0) / w.length : null; }); }
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(r || 1))); const m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 
-// Wykres SVG: szeregi dzienne (indeksy 0..N-1), widoczne od i0. Zwraca obiekt z mark(i) do wspólnego kursora.
+// Kubełki: przy długim okresie średnie tygodniowe / dwutygodniowe (czytelniej i szybciej).
+function buckets() {
+  const b = range <= 120 ? 1 : range <= 400 ? 7 : 14, i0 = N - range, nb = Math.ceil(range / b);
+  const B = []; for (let k = 0; k < nb; k++) { const e = N - (nb - 1 - k) * b; B.push([Math.max(i0, e - b), e]); }
+  return {b, B, nb, agg: (a, f = mean) => B.map(([s, e]) => f(a.slice(s, e))), k: (i) => nb - 1 - (N - 1 - i) / b,
+          lab: (k) => { const [s, e] = B[k]; return e - s > 1 ? `${dd(dayOf(s))} – ${dstr(e - 1)}` : dstr(s); },
+          tick: (k) => dd(dayOf(B[k][0])) + (range > 400 ? " " + String(dayOf(B[k][0]).getFullYear()).slice(2) : "")};
+}
+
+// Gładka linia (monotoniczna: bez „przestrzeliwania” ponad punkty).
+function mono(p) {
+  if (p.length < 2) return p.length ? `M${p[0][0]},${p[0][1]}` : "";
+  const n = p.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+  let s = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < n - 1; i++) { const h = (p[i + 1][0] - p[i][0]) / 3; s += `C${p[i][0] + h},${p[i][1] + m[i] * h} ${p[i + 1][0] - h},${p[i + 1][1] - m[i + 1] * h} ${p[i + 1][0]},${p[i + 1][1]}`; }
+  return s;
+}
+
+// Wykres SVG na n punktach osi x (kubełki albo tygodnie prognozy). o.cur = wspólny kursor zakładki.
 function chart(box, o) {
-  const W = box.clientWidth - 16, H = o.h || 150, padR = 34, padB = 16, i0 = N - range, n = range;
+  const W = box.clientWidth - 16, H = o.h || 150, padR = 36, padB = 16, padT = o.bub ? 22 : 4, n = o.n;
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H}, box);
-  const x = (i) => ((i - i0 + 0.5) / n) * (W - padR);
+  const defs = el("defs", {}, svg), id = "g" + (++uid);
+  const lg = el("linearGradient", {id: id + "s", x1: 0, x2: 1, y1: 0, y2: 0}, defs);
+  el("stop", {offset: 0, "stop-color": o.c1 || css("--c1")}, lg); el("stop", {offset: 1, "stop-color": o.c2 || css("--c2")}, lg);
+  const ag = el("linearGradient", {id: id + "a", x1: 0, x2: 0, y1: 0, y2: 1}, defs);
+  el("stop", {offset: 0, "stop-color": o.c2 || css("--c2"), "stop-opacity": 0.45}, ag); el("stop", {offset: 1, "stop-color": o.c1 || css("--c1"), "stop-opacity": 0.02}, ag);
+  const x = (k) => ((k + 0.5) / n) * (W - padR);
   let lo = Infinity, hi = -Infinity;
-  for (const s of o.series) for (let i = i0; i < N; i++) for (const v of [s.v[i], s.v2 && s.v2[i]]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  if (o.goal != null) { lo = Math.min(lo, o.goal); hi = Math.max(hi, o.goal); }
+  for (const s of o.series) for (let k = 0; k < (s.v || []).length; k++) for (const v of [s.v[k], s.v2 && s.v2[k]]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  for (const s of o.series) for (const p of s.pts || []) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+  if (o.goal != null && isFinite(lo)) { lo = Math.min(lo, o.goal); hi = Math.max(hi, o.goal); }
   if (o.zero) lo = 0;
-  if (!isFinite(lo)) { el("text", {x: W / 2 - 40, y: H / 2}, svg).textContent = "brak danych"; return {mark() {}}; }
-  const span = (hi - lo) || 1; lo -= o.zero ? 0 : span * 0.08; hi += span * 0.08;
-  const y = (v) => o.inv ? padB / 2 + ((v - lo) / (hi - lo)) * (H - padB - 6) : (H - padB) - ((v - lo) / (hi - lo)) * (H - padB - 6);
+  if (!isFinite(lo)) { el("text", {x: W / 2 - 50, y: H / 2}, svg).textContent = "brak danych w tym okresie"; return {mark() {}}; }
+  const span = (hi - lo) || 1; lo -= o.zero ? 0 : span * 0.1; hi += span * 0.1;
+  const y = (v) => o.inv ? padT + ((v - lo) / (hi - lo)) * (H - padB - padT) : (H - padB) - ((v - lo) / (hi - lo)) * (H - padB - padT);
   const step = o.step || niceStep((hi - lo) / 3);
+  const col = el("rect", {y: 0, height: H - padB, rx: 10, fill: css("--fg"), opacity: 0}, svg);
   for (let g = Math.ceil(lo / step) * step; g <= hi; g += step) {
     el("line", {x1: 0, x2: W - padR, y1: y(g), y2: y(g), stroke: css("--line"), "stroke-width": 1}, svg);
     el("text", {x: W - padR + 4, y: y(g) + 3}, svg).textContent = o.fy ? o.fy(g) : fmt(g, step < 1 ? 1 : 0);
   }
-  const ticks = Math.min(4, n); for (let t = 0; t < ticks; t++) {
-    const i = i0 + Math.round((t + 0.5) * n / ticks - 0.5); const d = dayOf(i);
-    el("text", {x: x(i) - 12, y: H - 2}, svg).textContent = `${d.getDate()} ${MON[d.getMonth()]}`;
-  }
+  const ticks = Math.min(4, n); for (let t = 0; t < ticks; t++) { const k = Math.round((t + 0.5) * n / ticks - 0.5); el("text", {x: x(k) - 14, y: H - 2}, svg).textContent = o.tick(k); }
   if (o.goal != null) el("line", {x1: 0, x2: W - padR, y1: y(o.goal), y2: y(o.goal), stroke: css("--hint"), "stroke-dasharray": "4 4", "stroke-width": 1.2}, svg);
-  for (const c of o.changes || []) if (c[0] >= i0) el("line", {x1: x(c[0]), x2: x(c[0]), y1: 0, y2: H - padB, stroke: css("--vio"), "stroke-dasharray": "3 3"}, svg);
-  const bw = Math.max(1.5, (W - padR) / n * 0.68);
+  for (const v of o.vlines || []) if (v.k >= -0.5 && v.k <= n - 0.5) {
+    el("line", {x1: x(v.k), x2: x(v.k), y1: padT, y2: H - padB, stroke: v.color, "stroke-dasharray": "3 3", "stroke-width": 1.2}, svg);
+    if (v.label) el("text", {x: x(v.k) + 3, y: H - padB - 4, style: `fill:${v.color}`}, svg).textContent = v.label;
+  }
+  const bw = Math.max(1.2, (W - padR) / n * 0.66);
   for (const s of o.series) {
-    const col = s.color || css("--acc");
+    const c = s.color;
     if (s.type === "band") {
-      let d = "", back = [];
-      for (let i = i0; i < N; i++) if (s.v[i] != null && s.v2[i] != null) { d += (d ? "L" : "M") + x(i) + "," + y(s.v2[i]); back.unshift(x(i) + "," + y(s.v[i])); }
-      if (d) el("path", {d: d + "L" + back.join("L") + "Z", fill: col, opacity: 0.18}, svg);
+      const top = [], bot = [];
+      for (let k = 0; k < s.v.length; k++) if (s.v[k] != null && s.v2[k] != null) { top.push([x(k), y(s.v2[k])]); bot.push([x(k), y(s.v[k])]); }
+      if (top.length > 1) el("path", {d: mono(top) + "L" + mono(bot.reverse()).slice(1) + "Z", fill: c, opacity: s.op || 0.16}, svg);
+    } else if (s.type === "poly") {
+      el("path", {d: "M" + s.pts.map((p) => x(p[0]) + "," + y(p[1])).join("L") + "Z", fill: c, opacity: s.op || 0.16}, svg);
+    } else if (s.type === "seg") {
+      el("path", {d: "M" + s.pts.map((p) => x(p[0]) + "," + y(p[1])).join("L"), fill: "none", stroke: c, "stroke-width": s.w || 1.6, "stroke-dasharray": s.dash || "", opacity: s.op || 1}, svg);
     } else if (s.type === "bar" || s.type === "range") {
-      for (let i = i0; i < N; i++) if (s.v[i] != null) {
-        const a = s.type === "range" ? s.v[i] : (o.zero ? 0 : lo), b = s.type === "range" ? s.v2[i] : s.v[i];
+      for (let k = 0; k < s.v.length; k++) if (s.v[k] != null) {
+        const a = s.type === "range" ? s.v[k] : (o.zero ? 0 : lo), b = s.type === "range" ? s.v2[k] : s.v[k];
         if (b == null) continue;
-        const y1 = Math.min(y(a), y(b)), hh = Math.max(1.5, Math.abs(y(a) - y(b)));
-        el("rect", {x: x(i) - bw / 2, y: y1, width: bw, height: hh, rx: Math.min(2, bw / 2), fill: typeof col === "function" ? col(i) : col}, svg);
+        el("rect", {x: x(k) - bw / 2, y: Math.min(y(a), y(b)), width: bw, height: Math.max(1.5, Math.abs(y(a) - y(b))), rx: Math.min(3, bw / 2), fill: (typeof c === "function" ? c(k) : c) || `url(#${id}s)`, opacity: s.op || 1}, svg);
       }
-    } else {
-      let d = ""; const gap = s.gap ?? 1;
-      let last = -99;
-      for (let i = i0; i < N; i++) if (s.v[i] != null) { d += (i - last > gap && s.join !== true ? "M" : "L") + x(i) + "," + y(s.v[i]); last = i; }
-      if (s.type !== "dot" && d) el("path", {d: d.replace(/^L/, "M"), fill: "none", stroke: col, "stroke-width": s.w || 2, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: s.op || 1}, svg);
-      if (s.type === "dot" || s.dots) for (let i = i0; i < N; i++) if (s.v[i] != null) el("circle", {cx: x(i), cy: y(s.v[i]), r: s.r || 2.4, fill: col, opacity: s.op || 1}, svg);
+    } else if (s.type === "dot") {
+      for (let k = 0; k < s.v.length; k++) if (s.v[k] != null) el("circle", {cx: x(k), cy: y(s.v[k]), r: s.r || 2, fill: c, opacity: s.op || 0.7}, svg);
+    } else {  // gładka linia z gradientem i cieniem pod spodem
+      const segs = []; let cur = [], last = -1e9;
+      const P = s.pts ? s.pts.map((p) => [p[0], p[1]]) : s.v.map((v, k) => [k, v]).filter((p) => p[1] != null);
+      for (const p of P) { if (p[0] - last > (s.gap ?? 3)) { if (cur.length) segs.push(cur); cur = []; } cur.push([x(p[0]), y(p[1])]); last = p[0]; }
+      if (cur.length) segs.push(cur);
+      for (const sg of segs) {
+        if (s.area !== false && sg.length > 1) el("path", {d: mono(sg) + `L${sg[sg.length - 1][0]},${H - padB}L${sg[0][0]},${H - padB}Z`, fill: `url(#${id}a)`}, svg);
+        el("path", {d: sg.length > 1 ? mono(sg) : `M${sg[0][0] - 1},${sg[0][1]}h2`, fill: "none", stroke: c || `url(#${id}s)`, "stroke-width": s.w || 3, "stroke-linecap": "round", "stroke-dasharray": s.dash || "", opacity: s.op || 1}, svg);
+      }
+      if (s.dots) for (const p of P) el("circle", {cx: x(p[0]), cy: y(p[1]), r: s.r || 2.6, fill: c || css("--c2")}, svg);
     }
   }
-  const cur = el("line", {y1: 0, y2: H - padB, stroke: css("--fg"), "stroke-width": 1, opacity: 0}, svg);
-  const pick = (ev) => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W; return Math.max(i0, Math.min(N - 1, i0 + Math.floor(px / (W - padR) * n))); };
-  const move = (ev) => { const i = pick(ev); if (i !== o.cur.i) { o.cur.i = i; o.cur.set(i); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } };
+  const knob = el("circle", {r: 6, fill: o.c2 || css("--c2"), stroke: css("--fg"), "stroke-width": 2.5, opacity: 0}, svg);
+  const bub = el("text", {class: "bub", "text-anchor": "middle", opacity: 0}, svg);
+  const pick = (ev) => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W; return Math.max(0, Math.min(n - 1, Math.floor(px / (W - padR) * n))); };
+  const move = (ev) => { const k = pick(ev); if (k !== o.cur.k) { o.cur.k = k; o.cur.set(k); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } };
   box.addEventListener("pointerdown", (ev) => { box.setPointerCapture(ev.pointerId); move(ev); });
   box.addEventListener("pointermove", (ev) => { if (ev.buttons || ev.pointerType === "touch") move(ev); });
-  return {mark(i) { cur.setAttribute("x1", x(i)); cur.setAttribute("x2", x(i)); cur.setAttribute("opacity", 0.5); }};
+  const cw = Math.max(26, (W - padR) / n);
+  return {mark(k) {
+    col.setAttribute("x", x(k) - cw / 2); col.setAttribute("width", cw); col.setAttribute("opacity", 0.07);
+    const v = o.knob ? o.knob(k) : null;
+    if (v != null) { knob.setAttribute("cx", x(k)); knob.setAttribute("cy", y(v)); knob.setAttribute("opacity", 1); } else knob.setAttribute("opacity", 0);
+    const t = o.bub ? o.bub(k) : null;
+    if (t != null) { bub.textContent = t; bub.setAttribute("x", Math.min(Math.max(x(k), 20), W - padR - 20)); bub.setAttribute("y", 14); bub.setAttribute("opacity", 1); } else bub.setAttribute("opacity", 0);
+  }};
 }
-function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(r || 1))); const m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 
-function box(view, title, h) { const b = document.createElement("div"); b.className = "ch"; if (title) b.innerHTML = `<h3>${title}</h3>`; view.appendChild(b); return b; }
+function box(view, title) { const b = document.createElement("div"); b.className = "ch"; if (title) b.innerHTML = `<h3>${title}</h3>`; view.appendChild(b); return b; }
 function stats(view, items) { const g = document.createElement("div"); g.className = "stats"; g.innerHTML = items.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(""); view.appendChild(g); }
-function lastIdx(...arrs) { for (let i = N - 1; i >= 0; i--) if (arrs.some((a) => a[i] != null)) return i; return N - 1; }
-const slice = (a) => a.slice(N - range);
+function html(view, h) { const d = document.createElement("div"); d.innerHTML = h; while (d.firstChild) view.appendChild(d.firstChild); }
+function lastK(Bk, ...arrs) { for (let k = Bk.nb - 1; k >= 0; k--) if (arrs.some((a) => a[k] != null)) return k; return Bk.nb - 1; }
 
 const TABS = {
   waga(view, cur) {
-    const a7 = roll(S.w);
-    cur.show = (i) => [dstr(i), S.w[i] != null ? fmt(S.w[i], 1) + " kg" : "brak ważenia", `średnia 7 dni ${fmt(a7[i], 1)} kg`];
-    const c = [chart(box(view, "Waga (kg): kropki = ważenia, linia = średnia 7 dni"), {cur, h: 170, series: [{v: S.w, type: "dot", color: css("--hint"), r: 2.2}, {v: a7, color: css("--acc"), w: 2.5, gap: 4}]})];
+    const B = buckets(), a7 = roll(S.w), w = B.agg(S.w), avg = B.b === 1 ? B.agg(a7) : w;
+    const series = [], vlines = [];
+    if (S.T) {  // korytarz celu redukcji i trend (jak dawny /wykres)
+      const T = S.T, x0 = T.i, days = N - 1 - x0, y0 = T.lv - T.kw * days / 7, end = N - 1, wk = (end - x0) / 7;
+      if (B.k(x0) > -1) {
+        series.push({type: "poly", color: css("--ok"), op: 0.18, pts: [[B.k(x0), y0], [B.k(end), y0 * (1 - T.lo / 100 * wk)], [B.k(end), y0 * (1 - T.hi / 100 * wk)]]});
+        if (T.se) { const s = 2 * T.se * days / 7; series.push({type: "poly", color: css("--bad"), op: 0.1, pts: [[B.k(x0), y0], [B.k(N - 1), T.lv - s], [B.k(N - 1), T.lv + s]]}); }
+        series.push({type: "seg", color: css("--bad"), dash: "5 4", w: 1.8, pts: [[B.k(x0), y0], [B.k(N - 1), T.lv]]});
+      }
+    }
+    if (S.cs != null) vlines.push({k: B.k(S.cs), color: css("--ok"), label: "start redukcji"});
+    if (B.b === 1) series.push({type: "dot", v: w, color: css("--hint"), r: 2.1, op: 0.75});
+    series.push({v: avg, gap: B.b === 1 ? 6 : 3});
+    cur.show = (k) => { const [s, e] = B.B[k]; return [B.lab(k), w[k] != null ? fmt(w[k], 1) + " kg" + (B.b > 1 ? " średnio" : "") : "brak ważenia", B.b === 1 ? `średnia 7 dni ${fmt(a7[e - 1], 1)} kg` : `${S.w.slice(s, e).filter((x) => x != null).length} ważeń`]; };
+    const c = [chart(box(view, `Waga (kg)${B.b === 1 ? ": kropki = ważenia, linia = średnia 7 dni" : B.b === 7 ? ": średnie tygodniowe" : ": średnie z 2 tygodni"}${S.T ? "; zielony pas = cel redukcji " + fmt(S.T.lo, 1) + "–" + fmt(S.T.hi, 1) + "%/tydz., czerwona = trend" : ""}`),
+      {n: B.nb, tick: B.tick, cur, h: 200, bub: (k) => avg[k] != null ? fmt(avg[k], 1) : null, knob: (k) => avg[k], series, vlines})];
     const T = Array(N).fill(null); for (const [i, cm] of S.t) T[i] = cm;
-    if (S.t.filter(([i]) => i >= N - range).length >= 2) c.push(chart(box(view, "Talia (cm)"), {cur, h: 90, series: [{v: T, dots: true, join: true, gap: 999, color: css("--amb"), r: 3}]}));
-    const v = slice(a7).filter((x) => x != null);
-    stats(view, [[v.length ? fmt(v[v.length - 1], 1) : "–", "średnia teraz (kg)"], [v.length > 1 ? (v[v.length - 1] - v[0] > 0 ? "+" : "") + fmt(v[v.length - 1] - v[0], 1) : "–", `zmiana w ${range} dni`], [S.tr != null ? fmt(-S.tr, 2) : "–", "kg/tydz. (tempo)"]]);
+    const tw = B.agg(T, (a) => { const v = a.filter((x) => x != null); return v.length ? v[v.length - 1] : null; });
+    if (tw.filter((x) => x != null).length >= 2) c.push(chart(box(view, "Talia (cm)"), {n: B.nb, tick: B.tick, cur, h: 90, knob: (k) => tw[k], c2: css("--amb"), series: [{v: tw, gap: 999, dots: true, area: false, color: css("--amb"), w: 2.5}]}));
+    const v = avg.filter((x) => x != null);
+    stats(view, [[v.length ? fmt(v[v.length - 1], 1) : "–", "średnia teraz (kg)"], [v.length > 1 ? sgn(v[v.length - 1] - v[0]) : "–", "zmiana w okresie"], [S.T ? sgn(S.T.kw, 2) : "–", S.T ? `kg/tydz. · ${S.T.v}` : "kg/tydz."]]);
+    if (S.F) prognoza(view);
     return c;
   },
   sen(view, cur) {
-    const col = (i) => S.sc[i] >= 80 ? css("--ok") : S.sc[i] >= 60 ? css("--amb") : css("--bad");
-    const H = S.du.map((m) => m == null ? null : m / 60);
-    const bed = S.bd.map((m) => m == null ? null : m < 720 ? m + 1440 : m), wake = S.wk.map((m) => m == null ? null : m + 1440);
-    cur.show = (i) => [dstr(i), S.du[i] != null ? hdur(S.du[i]) + ` · wynik ${fmt(S.sc[i])}` : "brak danych", S.du[i] != null ? `${hm(S.bd[i])}–${hm(S.wk[i])} · głęboki ${fmt(S.dp[i])} min · REM ${fmt(S.rm[i])} min` : ""];
-    const c = [chart(box(view, "Długość snu (h), kolor = wynik snu"), {cur, h: 150, zero: true, goal: 8, series: [{v: H, type: "bar", color: col}]}),
-               chart(box(view, "Pora snu: od zaśnięcia do pobudki"), {cur, h: 150, inv: true, step: 180, fy: (g) => hm(g), series: [{v: bed, v2: wake, type: "range", color: css("--acc")}]})];
-    stats(view, [[hdur(avg(slice(S.du))), "średnio"], [fmt(avg(slice(S.sc))), "wynik snu"], [hm(avg(slice(bed))), "średnio zaśnięcie"]]);
+    const B = buckets(), du = B.agg(S.du), sc = B.agg(S.sc);
+    const bedR = S.bd.map((m) => m == null ? null : m < 720 ? m + 1440 : m), wakeR = S.wk.map((m) => m == null ? null : m + 1440);
+    const bed = B.agg(bedR), wake = B.agg(wakeR), H = du.map((m) => m == null ? null : m / 60);
+    const col = (k) => sc[k] >= 80 ? css("--ok") : sc[k] >= 60 ? css("--amb") : css("--bad");
+    cur.show = (k) => { const [s, e] = B.B[k]; return [B.lab(k), du[k] != null ? hdur(du[k]) + ` · wynik ${fmt(sc[k])}` : "brak danych", du[k] != null ? `${hm(bed[k])}–${hm(wake[k])} · głęboki ${fmt(mean(S.dp.slice(s, e)))} min · REM ${fmt(mean(S.rm.slice(s, e)))} min` : ""]; };
+    const c = [chart(box(view, "Długość snu (h), kolor = wynik snu" + (B.b > 1 ? " (średnie)" : "")), {n: B.nb, tick: B.tick, cur, h: 150, zero: true, goal: 8, bub: (k) => du[k] != null ? hdur(du[k]) : null, series: [{v: H, type: "bar", color: col}]}),
+               chart(box(view, "Pora snu: od zaśnięcia do pobudki"), {n: B.nb, tick: B.tick, cur, h: 150, inv: true, step: 180, fy: (g) => hm(g), series: [{v: bed, v2: wake, type: "range"}]})];
+    stats(view, [[hdur(mean(du)), "średnio"], [fmt(mean(sc)), "wynik snu"], [hm(mean(bed)), "średnio zaśnięcie"]]);
     return c;
   },
   hrv(view, cur) {
-    cur.show = (i) => [dstr(i), S.hv[i] != null ? `HRV ${fmt(S.hv[i])} ms` : "brak danych", S.hv[i] != null ? `norma ${fmt(S.lo[i])}–${fmt(S.hi[i])} · tętno spocz. ${fmt(S.rh[i])}` : ""];
-    const c = [chart(box(view, "HRV nocne (ms), pas = Twoja norma"), {cur, h: 170, series: [{v: S.lo, v2: S.hi, type: "band", color: css("--ok")}, {v: S.hv, color: css("--acc"), dots: true, r: 1.8, gap: 3}]}),
-               chart(box(view, "Tętno spoczynkowe (ud./min)"), {cur, h: 110, series: [{v: S.rh, color: css("--bad"), dots: true, r: 1.6, gap: 3}]})];
-    stats(view, [[fmt(avg(slice(S.hv))), "HRV średnio"], [fmt(avg(slice(S.rh))), "tętno średnio"], [`${slice(S.hv).filter((v, k) => v != null && slice(S.lo)[k] != null && v < slice(S.lo)[k]).length}`, "nocy poniżej normy"]]);
+    const B = buckets(), hv = B.agg(S.hv), lo = B.agg(S.lo), hi = B.agg(S.hi), rh = B.agg(S.rh);
+    cur.show = (k) => [B.lab(k), hv[k] != null ? `HRV ${fmt(hv[k])} ms` : "brak danych", hv[k] != null ? `norma ${fmt(lo[k])}–${fmt(hi[k])} · tętno spocz. ${fmt(rh[k])}` : ""];
+    const c = [chart(box(view, "HRV nocne (ms), zielony pas = Twoja norma"), {n: B.nb, tick: B.tick, cur, h: 180, bub: (k) => hv[k] != null ? fmt(hv[k]) : null, knob: (k) => hv[k], series: [{v: lo, v2: hi, type: "band", color: css("--ok"), op: 0.2}, {v: hv}]}),
+               chart(box(view, "Tętno spoczynkowe (ud./min)"), {n: B.nb, tick: B.tick, cur, h: 120, knob: (k) => rh[k], c1: "#fb7185", c2: "#f97316", series: [{v: rh}]})];
+    const low = S.hv.slice(N - range).filter((v, i) => v != null && S.lo[N - range + i] != null && v < S.lo[N - range + i]).length;
+    stats(view, [[fmt(mean(hv)), "HRV średnio"], [fmt(mean(rh)), "tętno średnio"], [String(low), "nocy poniżej normy"]]);
     return c;
   },
   dzien(view, cur) {
-    const kc = (i) => i >= (S.kgs ?? 0) && S.k[i] > S.kg + 100 ? css("--bad") : css("--acc");
-    cur.show = (i) => [dstr(i), S.k[i] != null ? `${fmt(S.k[i])} kcal · białko ${fmt(S.p[i])} g` : "brak jedzenia", `kroki ${fmt(S.st[i])}`];
-    const c = [chart(box(view, `Kalorie (limit ${fmt(S.kg)}${S.kgs > 0 ? ` od ${dstr(S.kgs).slice(3)}` : ""}; czerwone = ponad limit)`), {cur, h: 130, zero: true, goal: S.kg, series: [{v: S.k, type: "bar", color: kc}]}),
-               chart(box(view, `Białko (g, cel ${fmt(S.pg)})`), {cur, h: 100, zero: true, goal: S.pg, series: [{v: S.p, type: "bar", color: css("--ok")}]}),
-               chart(box(view, `Kroki${S.sg ? ` (cel ${fmt(S.sg)})` : ""}`), {cur, h: 100, zero: true, goal: S.sg, series: [{v: S.st, type: "bar", color: css("--amb")}]})];
-    stats(view, [[fmt(avg(slice(S.k))), "kcal średnio"], [fmt(avg(slice(S.p))), "białko (g)"], [fmt(avg(slice(S.st))), "kroki średnio"]]);
+    const B = buckets(), k = B.agg(S.k), p = B.agg(S.p), st = B.agg(S.st);
+    const kc = (j) => B.B[j][0] >= (S.kgs ?? 0) && k[j] > S.kg + 100 ? css("--bad") : null;
+    cur.show = (j) => [B.lab(j), k[j] != null ? `${fmt(k[j])} kcal · białko ${fmt(p[j])} g` : "brak jedzenia", `kroki ${fmt(st[j])}`];
+    const c = [chart(box(view, `Kalorie (limit ${fmt(S.kg)}${S.kgs > 0 ? ` od ${dd(dayOf(S.kgs))}` : ""}; czerwone = ponad limit)`), {n: B.nb, tick: B.tick, cur, h: 130, zero: true, goal: S.kg, bub: (j) => k[j] != null ? fmt(k[j]) : null, series: [{v: k, type: "bar", color: kc}]}),
+               chart(box(view, `Białko (g, cel ${fmt(S.pg)})`), {n: B.nb, tick: B.tick, cur, h: 100, zero: true, goal: S.pg, series: [{v: p, type: "bar", color: css("--ok")}]}),
+               chart(box(view, `Kroki${S.sg ? ` (cel ${fmt(S.sg)})` : ""}`), {n: B.nb, tick: B.tick, cur, h: 100, zero: true, goal: S.sg, series: [{v: st, type: "bar", color: css("--amb")}]})];
+    stats(view, [[fmt(mean(k)), "kcal średnio"], [fmt(mean(p)), "białko (g)"], [fmt(mean(st)), "kroki średnio"]]);
     return c;
   },
   sila(view, cur) {
-    if (!S.L.length) { view.innerHTML = '<div class="info">Za mało treningów do wykresu.</div>'; return []; }
-    const chips = document.createElement("div"); chips.className = "lifts";
-    S.L.forEach((l, k) => { const b = document.createElement("button"); b.textContent = l[0]; b.classList.toggle("on", k === lift); b.onclick = () => { lift = k; draw(); }; chips.appendChild(b); });
+    if (!S.L.length) { html(view, '<div class="info">Za mało treningów do wykresu.</div>'); return []; }
+    const chips = document.createElement("div"); chips.className = "chips";
+    S.L.forEach((l, j) => { const b = document.createElement("button"); b.textContent = l[0]; b.classList.toggle("on", j === lift); b.onclick = () => { lift = j; draw(); }; chips.appendChild(b); });
     view.appendChild(chips);
-    const [label, kind, pts, ch] = S.L[lift];
-    const V = Array(N).fill(null), P = {}; for (const p of pts) { V[p[0]] = p[1]; P[p[0]] = p; }
-    const desc = {"1rm": "szacowany 1RM (kg)", "bw": "szacowany 1RM dociążenia (kg)", "reps": "szacowany 1RM z najcięższej serii (kg)"}[kind];
-    cur.show = (i) => { let j = i; while (j >= 0 && !P[j]) j--; const p = P[j]; return p ? [dstr(j), `${kind === "bw" ? "+" : ""}${fmt(p[2], p[2] % 1 ? 1 : 0)} kg × ${p[3]}`, `${desc}: ${fmt(p[1], 1)}`] : [dstr(i), "brak treningu", ""]; };
-    const c = [chart(box(view, `${label}: ${desc}${ch.length ? ", fiolet = zmiana techniki" : ""}`), {cur, h: 190, changes: ch, series: [{v: V, dots: true, join: true, gap: 999, r: 3.2, color: css("--acc")}]})];
+    const B = buckets(), [label, kind, pts, ch] = S.L[lift];
+    const best = {}; for (const p of pts) { if (p[0] < N - range) continue; const k = Math.round(B.k(p[0])); if (!best[k] || p[1] > best[k][1]) best[k] = p; }
+    const P = Object.keys(best).map(Number).sort((a, b) => a - b).map((k) => [k, best[k][1]]);
+    const desc = {"1rm": "szacowany 1RM (kg)", "bw": "szacowany 1RM dociążenia (kg)", "reps": "szac. 1RM z najcięższej serii (kg)"}[kind];
+    const near = (k) => { let j = k; while (j >= 0 && !best[j]) j--; return j >= 0 ? j : null; };
+    cur.show = (k) => { const j = near(k), p = j != null ? best[j] : null; return p ? [dstr(p[0]), `${kind === "bw" ? "+" : ""}${fmt(p[2], p[2] % 1 ? 1 : 0)} kg × ${p[3]}`, `${desc}: ${fmt(p[1], 1)}`] : [B.lab(k), "brak treningu", ""]; };
+    const vl = ch.map((c) => ({k: B.k(c[0]), color: css("--vio"), label: "technika"}));
+    const c = [chart(box(view, `${label}: ${desc}`), {n: B.nb, tick: B.tick, cur, h: 210, vlines: vl, bub: (k) => { const j = near(k); return j != null ? fmt(best[j][1], 1) : null; }, knob: (k) => { const j = near(k); return j === k ? best[j][1] : null; }, series: [{pts: P, gap: B.b === 1 ? 60 : 9, dots: true, r: 3}]})];
     const vis = pts.filter((p) => p[0] >= N - range);
-    stats(view, [[vis.length ? fmt(Math.max(...vis.map((p) => p[1])), 1) : "–", "najlepszy (kg)"], [vis.length > 1 ? (vis[vis.length - 1][1] - vis[0][1] >= 0 ? "+" : "") + fmt(vis[vis.length - 1][1] - vis[0][1], 1) : "–", `zmiana w ${range} dni`], [String(vis.length), "treningów"]]);
+    stats(view, [[vis.length ? fmt(Math.max(...vis.map((p) => p[1])), 1) : "–", "najlepszy (kg)"], [vis.length > 1 ? sgn(vis[vis.length - 1][1] - vis[0][1]) : "–", "zmiana w okresie"], [String(vis.length), "treningów"]]);
     return c;
   },
 };
-const NAMES = {waga: "Waga", sen: "Sen", hrv: "HRV", dzien: "Dzień", sila: "Siła"};
 
+// Prognoza wagi (dawne /prognoza): suwak limitu kcal i cardio -> scenariusze policzone modelem na Pi.
+function prognoza(view) {
+  const F = S.F; if (fk == null) fk = Math.max(0, F.k.indexOf(F.base));
+  html(view, `<div class="sec">Prognoza</div>`);
+  const ctl = document.createElement("div"); ctl.className = "ctl";
+  ctl.innerHTML = `<label><span>Limit kalorii</span><b id="fkv"></b></label><input type="range" id="fks" min="0" max="${F.k.length - 1}" step="1" value="${fk}">
+    <label style="margin-top:6px"><span>Dodatkowe cardio (bieżnia 45–60 min)</span><b id="fcv"></b></label><div class="chips" id="fcc" style="margin:8px 0 0"></div>`;
+  view.appendChild(ctl);
+  const pbox = document.createElement("div"); view.appendChild(pbox);
+  const fcc = ctl.querySelector("#fcc");
+  F.c.forEach((c, j) => { const b = document.createElement("button"); b.textContent = c ? `${c}× / tydz.` : "bez"; b.onclick = () => { fc = j; upd(); }; fcc.appendChild(b); });
+  ctl.querySelector("#fks").oninput = (e) => { fk = +e.target.value; upd(); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); };
+  const today = dayOf(N - 1), wd = (w) => { const d = new Date(today); d.setDate(d.getDate() + 7 * w); return d; };
+  function cross(arr, target) { for (let w = 1; w < arr.length; w++) if (arr[w] != null && arr[w - 1] != null && arr[w] <= target) { const f = (arr[w - 1] - target) / (arr[w - 1] - arr[w]); const d = new Date(today); d.setDate(d.getDate() + Math.round(7 * (w - 1 + f))); return d; } return null; }
+  function upd() {
+    ctl.querySelector("#fkv").textContent = `${fmt(F.k[fk])} kcal` + (F.k[fk] === F.base ? " (obecny)" : ` (${sgn(F.k[fk] - F.base, 0)})`);
+    ctl.querySelector("#fcv").textContent = F.c[fc] ? `+${F.c[fc]}× / tydz.` : "bez";
+    fcc.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === fc));
+    const q = F.q[`${fk}_${fc}`], med = q[2], Hn = F.H;
+    const back = 8, n = back + Hn + 1, ws = Math.round((new Date(F.W0 + "T12:00:00") - T0) / 864e5) + 1;
+    const past = [], model = [];
+    for (let w = -back; w <= 0; w++) { const e = N - 1 + 7 * w; past.push(mean(S.w.slice(Math.max(0, e - 6), e + 1))); const mi = e - ws; model.push(mi >= 0 && mi < F.W.length ? F.W[mi] : null); }
+    const pad = (a) => Array(back).fill(null).concat(a);
+    const cur = {k: null};
+    pbox.innerHTML = "";
+    const series = [{type: "band", v: pad(q[0]), v2: pad(q[4]), color: css("--c2"), op: 0.13}, {type: "band", v: pad(q[1]), v2: pad(q[3]), color: css("--c2"), op: 0.22},
+      {type: "dot", v: past.concat(Array(Hn).fill(null)), color: css("--hint"), r: 2.6, op: 0.9},
+      {v: model.concat(Array(Hn).fill(null)), area: false, w: 2.5, gap: 2},
+      {v: pad(med), area: false, w: 2.5, dash: "6 5"}];
+    if (fc === 0 && F.pg) series.push({v: pad(F.pw), area: false, w: 1.8, color: "#fb923c", dash: "2 4", gap: 2});
+    cur.show = (k) => { const w = k - back; if (w <= 0) return [`tydzień do ${dd(wd(w))}`, past[k] != null ? `${fmt(past[k], 1)} kg (ważenia)` : "brak ważeń", model[k] != null ? `model z wodą: ${fmt(model[k], 1)} kg` : ""];
+      return [`za ${w} tyg. · ${dd(wd(w))}`, `${fmt(med[w], 1)} kg`, `80% szans: ${fmt(q[0][w], 1)}–${fmt(q[4][w], 1)} kg` + (fc === 0 && F.pw[w] != null ? ` · plan: ${fmt(F.pw[w], 1)}` : "")]; };
+    const info = document.createElement("div"); info.className = "info"; pbox.appendChild(info);
+    const ch = chart(box(pbox, `Kreski = mediana, pasma = 50% i 80% szans${fc === 0 ? `, pomarańczowa = plan ${fmt(F.pg, 1)} kg/tydz.` : ""}`),
+      {n, tick: (k) => dd(wd(k - back)), cur, h: 210, goal: F.goal, bub: (k) => k > back ? fmt(med[k - back], 1) : past[k] != null ? fmt(past[k], 1) : null, knob: (k) => k >= back ? med[k - back] : past[k], vlines: [{k: back, color: css("--hint"), label: "dziś"}], series});
+    cur.set = (k) => { const [dt, big, sub] = cur.show(k); info.innerHTML = `<div class="dt">${dt}</div><div class="big">${big}</div><div class="sub">${sub || "&nbsp;"}</div>`; ch.mark(k); };
+    cur.k = back + 4; cur.set(back + 4);
+    stats(pbox, [[sgn(-(F.now - med[4]) / 4, 2), "kg/tydz. (4 tyg.)"], [fmt(med[8], 1), "za 8 tyg. (kg)"], [fmt(med[12], 1), "za 12 tyg. (kg)"]]);
+    const ms = (F.goal && F.goal < F.now ? [F.goal] : []).concat(F.ms.filter((m) => m < F.now && m !== F.goal)).slice(0, 5);
+    html(pbox, `<div class="ctl"><table><tr><th>kiedy</th><th>przy ${fmt(F.k[fk])}</th><th>80% szans</th>${fc === 0 ? `<th>plan</th>` : ""}</tr>` +
+      ms.map((m) => { const a = cross(med, m), e = cross(q[4], m), b = cross(q[0], m), p = cross(F.pw, m);
+        return `<tr><td>${fmt(m)} kg${m === F.goal ? " (cel)" : ""}</td><td>${a ? dd(a) : "> 40 tyg."}</td><td>${b ? dd(b) : "> 40 tyg."} – ${e ? dd(e) : "> 40 tyg."}</td>${fc === 0 ? `<td>${p ? dd(p) : "–"}</td>` : ""}</tr>`; }).join("") + "</table></div>");
+    html(pbox, `<div class="ctl"><table><tr><th>plan ${fmt(F.pg, 1)} kg/tydz.: od</th><th>limit kcal</th><th>waga</th></tr>` +
+      F.plan.slice(0, 4).map(([d, kc, w]) => { const t = new Date(today); t.setDate(t.getDate() + d); return `<tr><td>${dd(t)}</td><td>${fmt(kc)}</td><td>${fmt(w, 1)} kg</td></tr>`; }).join("") + "</table></div>");
+    html(pbox, `<div class="note">Spalasz ok. ${fmt(F.EE)} ±${fmt(F.se)} kcal/dzień (model z Twojego jedzenia, kroków, treningów i ważeń). Prognoza to waga z trendu, bez dziennych wahań wody (±${fmt(F.rsd, 1)} kg). ${F.goal ? "" : "Cel wagi: /prognoza cel 88 w czacie. "}Tempo planu: /prognoza tempo 0,6.${F.sick ? " Teraz tryb choroby – limit na utrzymanie." : ""}</div>`);
+  }
+  upd();
+}
+
+const NAMES = {waga: "Waga", sen: "Sen", hrv: "HRV", dzien: "Dzień", sila: "Siła"};
 function draw() {
   const view = document.getElementById("view"); view.innerHTML = "";
   const info = document.createElement("div"); info.className = "info"; view.appendChild(info);
-  const cur = {i: null};
+  const cur = {k: null};
   const charts = TABS[tab](view, cur);
-  cur.set = (i) => { const [dt, big, sub] = cur.show(i); info.innerHTML = `<div class="dt">${dt}</div><div class="big">${big}</div><div class="sub">${sub || "&nbsp;"}</div>`; charts.forEach((c) => c.mark(i)); };
-  const li = {waga: lastIdx(S.w), sen: lastIdx(S.du), hrv: lastIdx(S.hv), dzien: lastIdx(S.k, S.st), sila: N - 1}[tab];
-  cur.i = li; cur.set(li);
+  cur.set = (k) => { const [dt, big, sub] = cur.show(k); info.innerHTML = `<div class="dt">${dt}</div><div class="big">${big}</div><div class="sub">${sub || "&nbsp;"}</div>`; charts.forEach((c) => c.mark(k)); };
+  const B = buckets();
+  const lk = {waga: lastK(B, B.agg(S.w)), sen: lastK(B, B.agg(S.du)), hrv: lastK(B, B.agg(S.hv)), dzien: lastK(B, B.agg(S.k), B.agg(S.st)), sila: B.nb - 1}[tab];
+  cur.k = lk; cur.set(lk);
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
   document.querySelectorAll("#rng button").forEach((b) => b.classList.toggle("on", +b.dataset.r === range));
 }
 
+async function inflate(bin) { return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()); }
+const unb64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(s + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)); };
 async function load() {
-  let h = (window.H0 || location.hash).slice(1).split(/[?&]/)[0];
-  if (h[0] !== "z") throw new Error("brak danych");
-  const b64 = h.slice(1).replace(/-/g, "+").replace(/_/g, "/");
-  const bin = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
-  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
-  return JSON.parse(txt);
+  const h = (window.H0 || location.hash).slice(1).split(/[?&]/)[0];
+  if (h[0] === "z") return inflate(unb64(h.slice(1)));
+  if (h[0] !== "e") throw new Error("brak danych");
+  const [name, key] = h.slice(1).split(".");
+  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/")[1];
+  const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/data/${name}.bin`, {cache: "no-store"});
+  if (!r.ok) throw new Error("plik " + r.status);
+  const blob = new Uint8Array(await r.arrayBuffer());
+  const k = await crypto.subtle.importKey("raw", unb64(key), "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: blob.slice(0, 12)}, k, blob.slice(12));
+  return inflate(new Uint8Array(plain));
 }
 
 load().then((s) => {
   S = s; T0 = new Date(S.s + "T12:00:00"); N = S.w.length;
+  document.getElementById("load").remove();
   range = Math.min(90, N);
   const tabs = document.getElementById("tabs");
   for (const k in NAMES) { const b = document.createElement("button"); b.textContent = NAMES[k]; b.dataset.t = k; b.onclick = () => { tab = k; draw(); }; tabs.appendChild(b); }
   const rng = document.getElementById("rng");
-  for (const r of [...new Set([30, 90, N].filter((r) => r <= N))]) { const b = document.createElement("button"); b.textContent = r >= 175 ? "6 mies." : r + " dni"; b.dataset.r = r; b.onclick = () => { range = r; draw(); }; rng.appendChild(b); }
+  const R = [[30, "30 dni"], [90, "90 dni"], [182, "6 mies."], [365, "rok"]].filter(([r]) => r < N).concat([[N, "całość"]]);
+  for (const [r, t] of R) { const b = document.createElement("button"); b.textContent = t; b.dataset.r = r; b.onclick = () => { range = r; draw(); }; rng.appendChild(b); }
   draw();
   addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(draw, 150); });
-}).catch(() => { document.getElementById("err").textContent = "Otwórz wykresy przyciskiem z bota (/wykresy)."; });
+}).catch((e) => { const l = document.getElementById("load"); l && l.remove(); document.getElementById("err").textContent = "Nie udało się wczytać danych. Otwórz wykresy jeszcze raz z bota (/wykresy)."; console.log(e); });
 if (tg) { tg.ready(); tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }
 </script>
 </body>
