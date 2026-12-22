@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Wykresy</title>
 <script>window.H0 = location.hash;</script>
@@ -57,10 +57,61 @@ tr+tr td{border-top:1px solid var(--line)}
 #fs .info .big{font-size:18px}
 #fs .fsx{border:0;border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;padding:0 16px;cursor:pointer}
 #fs .ch{flex:1;min-height:0;margin:0;touch-action:none;overflow:hidden}
+
+/* ---- szkło ---- (tło: zaszyfrowane zdjęcie z gałęzi „tlo”, do czasu wczytania gradient) */
+:root{--bgimg:linear-gradient(180deg,#5b76b4,#8a78ab 28%,#c98f93 42%,#6d5a6e 58%,#2b2a3a);--sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));--bg:#0d1a33;--fg:#fff;--hint:#c9d5ea;--card:#20355c;--acc:rgba(255,255,255,.28);--acc-fg:#fff;--line:rgba(255,255,255,.14);--ok:#4ade80;--amb:#fbbf24;--bad:#fb7185;--vio:#c4b5fd;--c1:#7ff0dd;--c2:#8ec5ff}
+body{background:#0d1a33;padding:14px 14px calc(100px + var(--sb));font-size:15px}
+#bg{position:fixed;inset:0;z-index:-1;filter:contrast(1.12) saturate(1.12) brightness(1.10);background:var(--bgimg) center top/cover;transition:filter .35s,transform .35s}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,20,48,.20),rgba(9,20,48,0) 24%,rgba(9,20,48,.06) 60%,rgba(7,14,34,.40))}
+body:not(.dz) #bg{filter:blur(7px) brightness(.72);transform:scale(1.05)}
+.info,.ch,.stats div,.ctl,.gc,.tabs,.rng,#fs .fsx{position:relative;border:0;
+ background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 42%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.13)),rgba(18,28,60,.38);
+ -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+ box-shadow:0 10px 30px rgba(4,10,28,.28),inset 0 0 14px rgba(255,255,255,.05)}
+/* świetlna krawędź szkła: jaśniejsza u góry z lewej i na dole z prawej */
+.info::before,.ch::before,.stats div::before,.ctl::before,.gc::before,.tabwrap::before,.rng::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(140deg,rgba(255,255,255,.75),rgba(255,255,255,.12) 32%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.50));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.info,.ch,.ctl{border-radius:22px}.info{padding:12px 16px}.ch{padding:12px 8px 6px 12px}.ctl{padding:12px 16px}
+.stats div{border-radius:18px;padding:10px 12px}
+.ch h3{color:var(--hint);font-size:12px;line-height:1.3}
+.sec{color:#fff;text-transform:none;letter-spacing:0;font-size:20px;font-weight:700;margin:24px 4px 10px;text-shadow:0 1px 10px rgba(5,12,30,.45)}
+.note{color:var(--hint);text-shadow:0 1px 6px rgba(5,12,30,.5)}
+#ttl{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:6px 4px 10px;text-shadow:0 2px 16px rgba(5,12,30,.45)}#ttl:empty{display:none}
+.rng{border-radius:22px;padding:4px;gap:2px;margin:0 0 12px}.dz .rng{display:none}
+.rng button{flex:1 0 auto;border:0;border-radius:18px;padding:7px 11px}
+.rng button.on,.chips button.on{background:rgba(255,255,255,.30);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(5,12,30,.22);font-weight:600}
+.chips button{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* pasek zakładek na dole, jak w iOS */
+.tabs{position:fixed;left:12px;right:12px;bottom:max(16px,calc(var(--sb) - 8px));z-index:20;border-radius:32px;padding:5px;gap:0;overflow-x:auto;
+ -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+ box-shadow:0 12px 34px rgba(4,10,28,.42),inset 0 1px 0 rgba(255,255,255,.50),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.22)}
+.tabs button{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;padding:8px 0 7px;border-radius:27px;color:#e8eefa}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{background:rgba(255,255,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+input[type=range]{accent-color:#fff}
+#fs{background:var(--bgimg) center/cover}#fs .fsin{background:rgba(9,18,42,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}#fs .fsx{border-radius:20px}
+/* zakładka „Dziś” */
+.hero{padding:8px 4px 0;margin-bottom:18px;min-height:206px;text-shadow:0 2px 18px rgba(5,12,30,.50)}
+.hero .d{font-size:14px;font-weight:600;color:#e6edfb}
+.hero h2{font-size:33px;line-height:1.12;letter-spacing:-.025em;font-weight:700;margin:6px 0 10px}
+.hero p{margin:0;font-size:15px;line-height:1.4;color:#eef3fd;max-width:330px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gc{border-radius:26px;padding:14px 16px 14px;cursor:pointer;min-width:0;transition:transform .15s}.gc:active{transform:scale(.975)}
+.gc.w2{grid-column:span 2}
+.gc .t{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#e4ecfa}
+.gc .t span{font-weight:500;color:var(--hint)}
+.gc .n{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px;line-height:1.15;white-space:nowrap}
+.gc .n small{font-size:14px;font-weight:600;letter-spacing:0;color:#e4ecfa}
+.gc .s{font-size:12.5px;color:var(--hint);margin-top:2px;line-height:1.3}
+.gc svg{margin-top:10px}
+.gc .ring{position:relative;width:118px;margin:8px auto 2px}.gc .ring svg{margin:0}.gc .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;letter-spacing:-.03em}
+.barl{display:flex;justify-content:space-between;font-size:13.5px;margin-top:11px;font-variant-numeric:tabular-nums}.barl b{font-weight:650}.barl span{color:var(--hint)}
+.bar{height:9px;border-radius:5px;background:rgba(255,255,255,.17);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
 </style>
 </head>
 <body>
-<div class="tabs" id="tabs"></div>
+<div id="bg"></div><h1 id="ttl"></h1><div class="tabs" id="tabs"></div>
 <div class="rng" id="rng"></div>
 <div id="view"></div>
 <div id="load">Wczytuję dane…</div>
@@ -76,7 +127,7 @@ const sgn = (x, nd = 1) => { if (x == null || isNaN(x)) return "–"; const r = 
 const hm = (m) => { if (m == null) return "–"; m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const hdur = (m) => m == null ? "–" : `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")}`;
 const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
-let S, N, T0, tab = "waga", range = 90, lift = 0, uid = 0, bwMode = 0, grp = 0;
+let S, N, T0, tab = "dzis", range = 90, lift = 0, uid = 0, bwMode = 0, grp = 0;
 let fk = null, fc = 0;  // prognoza: indeks limitu kcal, indeks cardio
 let FS = null;          // otwarty pełny ekran
 
@@ -508,10 +559,76 @@ function prognoza(view) {
   upd();
 }
 
-const NAMES = {waga: "Waga", sen: "Sen", serce: "Serce", dzien: "Dzień", trening: "Trening", sila: "Siła", stres: "Stres"};
+// ---- zakładka „Dziś”: werdykt jednym zdaniem i kafelki (dotknięcie kafelka otwiera zakładkę) ----
+const I = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const ICO = {dzis: I('<path d="M3 19l6-10 4 6 2.5-4L21 19z"/><circle cx="17.5" cy="6" r="1.8"/>'), waga: I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10.5a5 5 0 0 1 7 0M12 12.5l1.6-2.6"/>'),
+  sen: I('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/>'), serce: I('<path d="M12 20s-8-4.900-8-10.700A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.100 12 20 12 20z"/>'),
+  dzien: I('<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21v-7h-2.500V8c0-3 1-5 2.500-5z"/>'), trening: I('<path d="M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>'),
+  sila: I('<path d="M4 18l5-6 4 3 7-9M15.500 6H20v4.500"/>'), stres: I('<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>')};
+function mini(host, H, f) { const W = Math.max(60, host.clientWidth - 32), svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H}, host); f(svg, W, H); }
+function dzis(view) {
+  // L = dzień ostatniej nocy z danymi (po północy i przed synchronizacją zegarka: wczoraj), Lk = dzień jedzenia
+  const L = S.dn ?? N - 1, Lk = S.k[N - 1] ? N - 1 : Math.max(0, N - 2), at = (a, i = L) => a && a[i] != null ? a[i] : null, last = (a, n) => a.slice(Math.max(0, L + 1 - n), L + 1);
+  const when0 = (i) => i === N - 1 ? "dziś" : i === N - 2 ? "wczoraj" : dd(dayOf(i));
+  const FULL = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"], MG = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+  const d = dayOf(L), rd = at(S.rd), hv = at(S.hv), lo = at(S.lo), hi = at(S.hi), du = at(S.du), sc = at(S.sc);
+  const reg = ["w normie", "trochę słabsza", "słaba"][S.rl ?? 0];
+  const base = mean(last(S.hv, 15).slice(0, 14)), why = [];
+  if (hv != null) why.push(`HRV ${fmt(hv)} ms, ${lo != null && hv < lo ? "poniżej normy" : base && hv < base * 0.85 ? "przy dolnej granicy normy" : "w normie"}.`);
+  if (du != null) why.push(`Sen ${hdur(du).replace(/ /g, "\u00a0")}${sc >= 80 ? ", dobry" : sc < 60 ? ", słaby" : ""}.`);
+  if (S.T) why.push(`Waga: ${S.T.v}.`);
+  html(view, `<div class="hero"><div class="d">${FULL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}${L < N - 1 ? " (ostatnia noc z danymi)" : ""}</div><h2>Regeneracja ${reg}.${rd != null ? `<br>Gotowość ${rd}.` : ""}</h2><p>${why.join(" ")}</p></div>`);
+  const g = html(view, `<div class="grid"></div>`);
+  const card = (t, side, to, cls = "") => { const c = html(g, `<div class="gc ${cls}"><div class="t">${t}<span>${side || ""}</span></div></div>`); c.onclick = () => { tab = to; scrollTo(0, 0); draw(); haptic(); }; return c; };
+  // gotowość
+  const c1 = card("Gotowość", "Garmin", "serce"), col = rd >= 75 ? css("--ok") : rd >= 50 ? "#a7f3d0" : rd >= 25 ? css("--amb") : css("--bad"), R = 50, P = 2 * Math.PI * R;
+  html(c1, `<div class="ring"><svg viewBox="0 0 118 118"><circle cx="59" cy="59" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="59" cy="59" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${P * (rd || 0) / 100} ${P}" transform="rotate(-90 59 59)"/></svg><b>${rd ?? "–"}</b></div>`);
+  // sen: 7 nocy
+  const c2 = card("Sen", sc != null ? `wynik ${sc}` : "", "sen");
+  html(c2, `<div class="n">${du != null ? `${Math.floor(du / 60)}<small> h </small>${String(du % 60).padStart(2, "0")}<small> min</small>` : "–"}</div><div class="s">potrzeba ${hdur(S.need || 480)}</div>`);
+  mini(c2, 62, (svg, W, H) => { const a = last(S.du, 7), dp = last(S.dp, 7), rm = last(S.rm, 7), mx = Math.max(540, ...a.filter((x) => x)), bw = Math.min(14, W / 7 * 0.6);
+    a.forEach((v, k) => { const x = (k + 0.5) * W / 7 - bw / 2, y = (m) => (H - 13) * m / mx; let b = H - 13; if (v == null) return;
+      [[dp[k] || 0, "#5aa2ff"], [rm[k] || 0, "#b9a5ff"], [v - (dp[k] || 0) - (rm[k] || 0), "rgba(255,255,255,.55)"]].forEach(([m, c]) => { b -= y(m); el("rect", {x, y: b, width: bw, height: Math.max(0, y(m) - 1), rx: 2.5, fill: c, opacity: k === 6 ? 1 : 0.72}, svg); });
+      el("text", {x: x + bw / 2, y: H - 1, "text-anchor": "middle"}, svg).textContent = DNI[dayOf(L - 6 + k).getDay()]; }); });
+  // linia z pasmem
+  const spark = (host, H, a, o = {}) => mini(host, H, (svg, W) => { const all = a.concat(o.lo || [], o.hi || []).filter((x) => x != null), mn = Math.min(...all), mx = Math.max(...all), n = a.length;
+    const x = (k) => 5 + k * (W - 10) / (n - 1), y = (v) => 6 + (mx - v) / ((mx - mn) || 1) * (H - 12), id = "m" + (++uid), df = el("defs", {}, svg), lg = el("linearGradient", {id, x1: 0, x2: 0, y1: 0, y2: 1}, df);
+    el("stop", {offset: 0, "stop-color": o.c || css("--c2"), "stop-opacity": 0.42}, lg); el("stop", {offset: 1, "stop-color": o.c || css("--c2"), "stop-opacity": 0}, lg);
+    if (o.lo) { const t = [], b = []; o.lo.forEach((v, k) => { if (v != null && o.hi[k] != null) { t.push([x(k), y(o.hi[k])]); b.push([x(k), y(v)]); } }); if (t.length > 1) el("path", {d: mono(t) + "L" + mono(b.reverse()).slice(1) + "Z", fill: css("--ok"), opacity: 0.24}, svg); }
+    const p = a.map((v, k) => [k, v]).filter((q) => q[1] != null).map(([k, v]) => [x(k), y(v)]), e = p[p.length - 1]; if (p.length < 2) return;
+    if (!o.lo) el("path", {d: mono(p) + `L${e[0]},${H}L${p[0][0]},${H}Z`, fill: `url(#${id})`}, svg);
+    el("path", {d: mono(p), fill: "none", stroke: o.c || css("--c2"), "stroke-width": 2.6, "stroke-linecap": "round"}, svg); el("circle", {cx: e[0], cy: e[1], r: 4.5, fill: "#fff", stroke: o.c || css("--c2"), "stroke-width": 2.5}, svg); });
+  const c3 = card("HRV", "14 nocy", "serce"); html(c3, `<div class="n">${fmt(hv)}<small> ms</small></div><div class="s">norma ${fmt(lo)}–${fmt(hi)}</div>`); spark(c3, 54, last(S.hv, 14), {lo: last(S.lo, 14), hi: last(S.hi, 14), c: "#a5e8ff"});
+  const a7 = roll(S.w), c4 = card("Waga", "30 dni", "waga"); html(c4, `<div class="n">${fmt(S.T ? S.T.lv : at(a7), 1)}<small> kg</small></div><div class="s">${S.T ? `${sgn(S.T.kw, 2)} kg/tydz.` : ""}</div>`); spark(c4, 54, last(a7, 30), {c: "#7ff0dd"});
+  // jedzenie
+  const k = at(S.k, Lk), p = at(S.p, Lk), c5 = card("Jedzenie", when0(Lk), "dzien", "w2");
+  const bar = (nm, v, goal, u, c) => `<div class="barl"><b>${nm} ${fmt(v)}${u}</b><span>${v == null ? "" : v > goal + (u ? 0 : 100) && !u ? `${fmt(v - goal)} ponad limit` : v >= goal ? (u ? "cel osiągnięty" : `limit ${fmt(goal)}`) : `zostało ${fmt(goal - v)}${u}`}</span></div><div class="bar"><i style="width:${Math.min(100, 100 * (v || 0) / goal)}%;background:${c}"></i></div>`;
+  html(c5, `<div>${bar("Kalorie", k, S.kg, "", k > S.kg + 100 ? css("--bad") : "linear-gradient(90deg,#7ff0dd,#8ec5ff)")}${bar("Białko", p, S.pg, " g", "linear-gradient(90deg,#86efac,#4ade80)")}</div>`);
+  // redukcja: od startu przez dziś do kolejnych kamieni milowych (daty z prognozy przy obecnym limicie)
+  if (S.F && S.cs != null) { const F = S.F, w0 = mean(S.w.slice(S.cs, S.cs + 7)), now = F.now, med = F.q[`${F.k.indexOf(F.base)}_0`][2];
+    const when = (m) => { for (let w = 1; w < med.length; w++) if (med[w] <= m) { const f = (med[w - 1] - m) / (med[w - 1] - med[w]), t = dayOf(N - 1); t.setDate(t.getDate() + Math.round(7 * (w - 1 + f))); return dd(t); } return null; };
+    const ms = F.ms.filter((m) => m < now).slice(0, 2), end = F.goal || ms[ms.length - 1], c6 = card("Redukcja", `od ${dd(dayOf(S.cs))}`, "waga", "w2");
+    html(c6, `<div class="n">${sgn(now - w0, 1)}<small> kg od startu</small></div>`);
+    mini(c6, 56, (svg, W) => { const x = (w) => 6 + (w0 - w) / (w0 - end) * (W - 40), y = 14; el("line", {x1: 6, x2: W - 6, y1: y, y2: y, stroke: "rgba(255,255,255,.22)", "stroke-width": 7, "stroke-linecap": "round"}, svg);
+      const id = "m" + (++uid), lg = el("linearGradient", {id, gradientUnits: "userSpaceOnUse", x1: 0, x2: x(now), y1: 0, y2: 0}, el("defs", {}, svg)); el("stop", {offset: 0, "stop-color": "#7ff0dd"}, lg); el("stop", {offset: 1, "stop-color": "#8ec5ff"}, lg);
+      el("line", {x1: 6, x2: x(now), y1: y, y2: y, stroke: `url(#${id})`, "stroke-width": 7, "stroke-linecap": "round"}, svg);
+      const tx = (X, a, b, an) => { el("text", {x: X, y: 38, "text-anchor": an, style: "fill:#fff;font-size:13px;font-weight:650"}, svg).textContent = a; el("text", {x: X, y: 52, "text-anchor": an, style: "font-size:11px"}, svg).textContent = b; };
+      tx(2, fmt(w0, 1), "start", "start"); el("circle", {cx: x(now), cy: y, r: 8, fill: "#fff", stroke: "#8ec5ff", "stroke-width": 3}, svg); tx(x(now), fmt(now, 1), "dziś", "middle");
+      ms.forEach((m) => { el("circle", {cx: x(m), cy: y, r: 4, fill: "#fff", opacity: 0.85}, svg); tx(x(m), fmt(m), when(m) || "–", "middle"); }); }); }
+  // kroki (dzisiejsze spływają z zegarka dopiero rano, więc ostatni pełny dzień)
+  const sy = at(S.st, L - 1), c7 = card("Kroki", when0(L - 1), "dzien"); html(c7, `<div class="n">${fmt(sy)}</div><div class="s">cel ${fmt(S.sg)}</div>`);
+  mini(c7, 48, (svg, W, H) => { const a = S.st.slice(Math.max(0, L - 7), L), mx = Math.max(S.sg || 0, ...a.map((x) => x || 0)), bw = Math.min(14, W / 7 * 0.6); a.forEach((v, k) => v && el("rect", {x: (k + 0.5) * W / 7 - bw / 2, y: H - H * v / mx, width: bw, height: H * v / mx, rx: 3, fill: v >= S.sg ? "#fcd34d" : "rgba(255,255,255,.5)"}, svg)); el("line", {x1: 0, x2: W, y1: H - H * S.sg / mx, y2: H - H * S.sg / mx, stroke: "#fff", "stroke-width": 1, "stroke-dasharray": "3 4", opacity: 0.6}, svg); });
+  const c8 = card("Do łóżka", "", "sen"); html(c8, `<div class="n">${S.bedt || "–"}</div><div class="s">żeby wyspać się do ${S.wake || "9:00"}. Zwykle zasypiasz ok. ${hm(Math.round(mean(last(S.bd, 14).map((m) => m == null ? null : m < 720 ? m + 1440 : m)) / 15) * 15)}.</div>`);
+}
+
+const NAMES = {dzis: "Dziś", waga: "Waga", sen: "Sen", serce: "Serce", dzien: "Dzień", trening: "Trening", sila: "Siła", stres: "Stres"};
 function draw() {
   const y0 = scrollY;
+  document.body.classList.toggle("dz", tab === "dzis"); document.getElementById("ttl").textContent = tab === "dzis" ? "" : NAMES[tab];
+  document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.t === tab; b.classList.toggle("on", on); if (on) { const t = b.parentNode; t.scrollLeft = Math.max(0, b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2); } });
+  document.querySelectorAll("#rng button").forEach((b) => b.classList.toggle("on", +b.dataset.r === range));
   const view = document.getElementById("view"); view.style.minHeight = view.offsetHeight + "px"; view.innerHTML = "";
+  if (tab === "dzis") { dzis(view); view.style.minHeight = ""; scrollTo(0, y0); return; }
   const info = document.createElement("div"); info.className = "info"; view.appendChild(info);
   const cur = {k: null};
   const charts = TABS[tab](view, cur);
@@ -523,32 +640,44 @@ function draw() {
   }
   view.style.minHeight = "";
   scrollTo(0, y0);
-  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
-  document.querySelectorAll("#rng button").forEach((b) => b.classList.toggle("on", +b.dataset.r === range));
 }
 
 async function inflate(bin) { return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()); }
 const unb64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(s + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)); };
+const rawUrl = (branch, name) => `https://raw.githubusercontent.com/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/${branch}/${name}.bin`;
+async function unseal(blob, key) {
+  const k = await crypto.subtle.importKey("raw", unb64(key), "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: blob.slice(0, 12)}, k, blob.slice(12)));
+}
 async function load() {
   const h = (window.H0 || location.hash).slice(1).split(/[?&]/)[0];
   if (h[0] === "z") return inflate(unb64(h.slice(1)));
   if (h[0] !== "e") throw new Error("brak danych");
   const [name, key] = h.slice(1).split(".");
-  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/")[1];
-  const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/data/${name}.bin`, {cache: "no-store"});
+  const r = await fetch(rawUrl("data", name), {cache: "no-store"});
   if (!r.ok) throw new Error("plik " + r.status);
-  const blob = new Uint8Array(await r.arrayBuffer());
-  const k = await crypto.subtle.importKey("raw", unb64(key), "AES-GCM", false, ["decrypt"]);
-  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: blob.slice(0, 12)}, k, blob.slice(12));
-  return inflate(new Uint8Array(plain));
+  return inflate(await unseal(new Uint8Array(await r.arrayBuffer()), key));
+}
+// zdjęcie w tle: zaszyfrowany plik trzymany w pamięci telefonu (nazwa zmienia się razem ze zdjęciem); błąd = zostaje gradient
+async function background(bg) {
+  const [name, key] = bg.split("."), url = rawUrl("tlo", name);
+  let c = null, r = null;
+  try { c = await caches.open("tlo"); r = await c.match(url); } catch (e) { c = null; }
+  if (!r) {
+    r = await fetch(url); if (!r.ok) throw new Error("tło " + r.status);
+    if (c) try { for (const q of await c.keys()) await c.delete(q); await c.put(url, r.clone()); } catch (e) {}
+  }
+  const u = URL.createObjectURL(new Blob([await unseal(new Uint8Array(await r.arrayBuffer()), key)], {type: "image/jpeg"}));
+  const im = new Image(); im.src = u; await im.decode();
+  document.documentElement.style.setProperty("--bgimg", `url(${u})`);
 }
 
 load().then((s) => {
-  S = s; T0 = new Date(S.s + "T12:00:00"); N = S.w.length;
+  S = s; if (S.bg) background(S.bg).catch((e) => console.log(e)); T0 = new Date(S.s + "T12:00:00"); N = S.w.length;
   document.getElementById("load").remove();
   range = Math.min(90, N);
   const tabs = document.getElementById("tabs");
-  for (const k in NAMES) { if ((k === "trening" && !S.C) || (k === "stres" && !S.sd)) continue; const b = document.createElement("button"); b.textContent = NAMES[k]; b.dataset.t = k; b.onclick = () => { tab = k; draw(); b.scrollIntoView({inline: "nearest", block: "nearest"}); }; tabs.appendChild(b); }
+  for (const k in NAMES) { if ((k === "trening" && !S.C) || (k === "stres" && !S.sd)) continue; const b = document.createElement("button"); b.innerHTML = (ICO[k] || "") + `<span>${NAMES[k]}</span>`; b.dataset.t = k; b.onclick = () => { if (tab !== k) scrollTo(0, 0); tab = k; draw(); }; tabs.appendChild(b); }
   const rng = document.getElementById("rng");
   const R = [[30, "30 dni"], [90, "90 dni"], [182, "6 mies."], [365, "rok"]].filter(([r]) => r < N).concat([[N, "całość"]]);
   for (const [r, t] of R) { const b = document.createElement("button"); b.textContent = t; b.dataset.r = r; b.onclick = () => { range = r; draw(); }; rng.appendChild(b); }
@@ -559,7 +688,7 @@ load().then((s) => {
     if (innerWidth !== lw) { lw = innerWidth; draw(); }  // sama zmiana wysokości (pasek Telegrama) nie przerysowuje
   }, 150); });
 }).catch((e) => { const l = document.getElementById("load"); l && l.remove(); document.getElementById("err").textContent = "Nie udało się wczytać danych. Otwórz wykresy jeszcze raz z bota (/wykresy)."; console.log(e); });
-if (tg) { tg.ready(); tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#4d6498"); tg.setBackgroundColor("#0d1a33"); tg.setBottomBarColor("#0d1a33"); } catch (e) {} tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }
 </script>
 </body>
 </html>
