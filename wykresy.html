@@ -245,9 +245,14 @@ function chart(box, o) {
           el("rect", {x: x(k) - bw / 2, y: y(acc + v), width: bw, height: Math.max(1, y(acc) - y(acc + v)), rx: r, fill: typeof s.colors[j] === "function" ? s.colors[j](k) : s.colors[j]}, svg); acc += v; });
       }
     } else if (s.type === "cal") {  // kalendarz: kolumna = 7 dni, wiersz = dzień tygodnia
+      const df = el("defs", {}, svg), made = {};
+      const split = (cv) => { if (cv.length === 1) return cv[0]; const key = cv.join(), sp = ch < 8 ? 0 : 0.07; if (made[key]) return made[key];  // kilka treningów: podział na skos
+        const id = "m" + (++uid), g = el("linearGradient", {id, x1: 0, y1: 0, x2: 1, y2: 1}, df), m = cv.length;
+        cv.forEach((c, j) => { if (j) el("stop", {offset: j / m, "stop-color": "#101c3a"}, g), el("stop", {offset: j / m + sp, "stop-color": "#101c3a"}, g); el("stop", {offset: j ? j / m + sp : 0, "stop-color": c}, g); el("stop", {offset: (j + 1) / m, "stop-color": c}, g); });
+        return made[key] = `url(#${id})`; };
       const ch = Math.min((W - padR) / n * 0.8, (H - padB - padT) / 7 * 0.82), gap = (H - padB - padT) / 7;
       for (let k = 0; k < s.cells.length; k++) s.cells[k].forEach((cv, r) => { if (cv === undefined) return;
-        el("rect", {x: x(k) - ch / 2, y: padT + r * gap + (gap - ch) / 2, width: ch, height: ch, rx: Math.min(3, ch / 3), fill: cv || css("--fg"), opacity: cv ? 1 : 0.07}, svg); });
+        el("rect", {x: x(k) - ch / 2, y: padT + r * gap + (gap - ch) / 2, width: ch, height: ch, rx: Math.min(3, ch / 3), fill: cv ? split(cv) : css("--fg"), opacity: cv ? 1 : 0.07}, svg); });
     } else if (s.type === "dot") {
       for (let k = 0; k < s.v.length; k++) if (s.v[k] != null) el("circle", {cx: x(k), cy: y(s.v[k]), r: s.r || 2, fill: c, opacity: s.op || 0.7}, svg);
     } else {  // gładka linia z gradientem i cieniem pod spodem
@@ -318,8 +323,8 @@ function legend(parent, items) { html(parent, `<div class="leg">${items.map(([c,
 function chips(view, names, cur, on) { const c = document.createElement("div"); c.className = "chips"; names.forEach((t, j) => { const b = document.createElement("button"); b.textContent = t; b.classList.toggle("on", j === cur); b.onclick = () => on(j); c.appendChild(b); }); view.appendChild(c); }
 function lastK(Bk, ...arrs) { for (let k = Bk.nb - 1; k >= 0; k--) if (arrs.some((a) => a[k] != null)) return k; return Bk.nb - 1; }
 
-const EV = [["al", "alkohol", "#ef4444"], ["jd", "posiłek po 21", "#f59e0b"], ["kw", "kawa po 15", "#b45309"], ["sa", "sauna", "#fb923c"], ["zk", "z kimś", "#f472b6"]];
-const KINDS = {push: ["Push", "#60a5fa"], pull: ["Pull", "#34d399"], nogi: ["Nogi", "#f59e0b"], wspinaczka: ["Ścianka", "#a78bfa"], basen: ["Basen", "#22d3ee"], bieg: ["Bieg", "#f472b6"], inne: ["Inne", "#94a3b8"]};
+const EV = [["al", "alkohol", "#ef4444"], ["jd", "posiłek po 21", "#fde047"], ["kw", "kawa po 15", "#f8fafc"], ["sa", "sauna", "#22d3ee"], ["zk", "z kimś", "#f0abfc"]];
+const KINDS = {push: ["Push", "#3b82f6"], pull: ["Pull", "#34d399"], nogi: ["Nogi", "#f59e0b"], wspinaczka: ["Ścianka", "#a78bfa"], basen: ["Basen", "#a5f3fc"], bieg: ["Bieg", "#f472b6"], inne: ["Inne", "#94a3b8"]};
 
 const TABS = {
   waga(view, cur) {
@@ -413,7 +418,7 @@ const TABS = {
   },
   trening(view, cur) {
     const B = buckets(7), C = Array(N).fill(null); for (const [i, ...ks] of S.C || []) if (i >= 0 && i < N) C[i] = ks;
-    const cells = B.B.map(([s, e]) => { const r = Array(7).fill(undefined); for (let i = s; i < e; i++) r[(dayOf(i).getDay() + 6) % 7] = C[i] ? (KINDS[C[i][0]] || KINDS.inne)[1] : null; return r; });
+    const cells = B.B.map(([s, e]) => { const r = Array(7).fill(undefined); for (let i = s; i < e; i++) r[(dayOf(i).getDay() + 6) % 7] = C[i] ? [...new Set(C[i])].slice(0, 3).map((x) => (KINDS[x] || KINDS.inne)[1]) : null; return r; });
     const V = S.V || {g: [], d: []}, G = V.g.map((_, j) => daily(V.d.map((r) => [r[0], r[j + 1]]))), sets = G.map((a) => B.agg(a, (x) => sum(x) || 0));
     const CLs = daily(S.CL, 1, Math.max), CLg = {}; for (const r of S.CL || []) CLg[r[1]] = r[2];
     const clN = daily(S.CL, 3, (a, b) => a + b);
@@ -422,7 +427,7 @@ const TABS = {
     cur.show = (k) => { const L = wkTxt(k), g = V.g[grp]; return [B.lab(k), L.length ? `${L.length} ${L.length === 1 ? "trening" : L.length < 5 ? "treningi" : "treningów"}` : "bez treningów",
       (L.length ? L.join(" · ") + " · " : "") + (g ? `${g.toLowerCase()} ${sets[grp][k]} serii` : "")]; };
     const kinds = Object.keys(KINDS).filter((x) => (S.C || []).some((r) => r[0] >= N - range && r.slice(1).includes(x)));
-    const b1 = box(view, "Kalendarz: kolumna = tydzień, od góry pn–nd");
+    const b1 = box(view, "Kalendarz: kolumna = tydzień, od góry pn–nd; dzielony kwadrat = kilka treningów");
     const c = [chart(b1, {n: B.nb, tick: B.tick, cur, h: 128, noaxis: true, yr: [0, 7], series: [{type: "cal", cells}]})];
     legend(b1, kinds.map((x) => [KINDS[x][1], KINDS[x][0]]));
     html(view, `<div class="sec">Serie na tydzień</div>`);
@@ -539,20 +544,20 @@ function prognoza(view) {
       {type: "dot", v: past.concat(Array(Hn).fill(null)), color: css("--hint"), r: 2.6, op: 0.9},
       {v: model.concat(Array(Hn).fill(null)), area: false, w: 2.5, gap: 2},
       {v: pad(med), area: false, w: 2.5, dash: "6 5"}];
-    if (fc === 0 && F.pg) series.push({v: pad(F.pw), area: false, w: 1.8, color: "#fb923c", dash: "2 4", gap: 2});
+    if (F.pg) series.push({v: pad(F.pw), area: false, w: 1.8, color: "#fb923c", dash: "2 4", gap: 2});
     cur.show = (k) => { const w = k - back; if (w <= 0) return [`tydzień do ${dd(wd(w))}`, past[k] != null ? `${fmt(past[k], 1)} kg (ważenia)` : "brak ważeń", model[k] != null ? `model z wodą: ${fmt(model[k], 1)} kg` : ""];
-      return [`za ${w} tyg. · ${dd(wd(w))}`, `${fmt(med[w], 1)} kg`, `80% szans: ${fmt(q[0][w], 1)}–${fmt(q[4][w], 1)} kg` + (fc === 0 && F.pw[w] != null ? ` · plan: ${fmt(F.pw[w], 1)}` : "")]; };
+      return [`za ${w} tyg. · ${dd(wd(w))}`, `${fmt(med[w], 1)} kg`, `80% szans: ${fmt(q[0][w], 1)}–${fmt(q[4][w], 1)} kg` + (F.pw[w] != null ? ` · plan: ${fmt(F.pw[w], 1)}` : "")]; };
     const info = document.createElement("div"); info.className = "info"; pbox.appendChild(info);
-    const ch = chart(box(pbox, `Prognoza przy ${fmt(F.k[fk])} kcal${F.c[fc] ? ` + ${F.c[fc]}× cardio` : ""}: kreski = mediana, pasma = 50% i 80% szans${fc === 0 ? `, pomarańczowa = plan ${fmt(F.pg, 1)} kg/tydz.` : ""}`),
+    const ch = chart(box(pbox, `Prognoza przy ${fmt(F.k[fk])} kcal${F.c[fc] ? ` + ${F.c[fc]}× cardio` : ""}: kreski = mediana, pasma = 50% i 80% szans${F.pg ? `, pomarańczowa = plan ${fmt(F.pg, 1)} kg/tydz.` : ""}`),
       {n, tick: (k) => dd(wd(k - back)), cur, h: 210, goal: F.goal, bub: (k) => k > back ? fmt(med[k - back], 1) : past[k] != null ? fmt(past[k], 1) : null, knob: (k) => k >= back ? med[k - back] : past[k], vlines: [{k: back, color: css("--hint"), label: "dziś"}], series});
     cur.set = (k) => { const [dt, big, sub] = cur.show(k); info.innerHTML = `<div class="dt">${dt}</div><div class="big">${big}</div><div class="sub">${sub || "&nbsp;"}</div>`; ch.mark(k); };
     cur.k = back + 4; cur.set(back + 4);
     stats(pbox, [[sgn(-(F.now - med[4]) / 4, 2), "kg/tydz. (4 tyg.)"], [fmt(med[8], 1), "za 8 tyg. (kg)"], [fmt(med[12], 1), "za 12 tyg. (kg)"]]);
     const ms = (F.goal && F.goal < F.now ? [F.goal] : []).concat(F.ms.filter((m) => m < F.now && m !== F.goal)).slice(0, 5);
-    html(pbox, `<div class="ctl"><table><tr><th>kiedy</th><th>przy ${fmt(F.k[fk])}</th><th>80% szans</th>${fc === 0 ? `<th>plan</th>` : ""}</tr>` +
+    html(pbox, `<div class="ctl"><table><tr><th>kiedy</th><th>przy ${fmt(F.k[fk])}</th><th>80% szans</th><th>plan</th></tr>` +
       ms.map((m) => { const a = cross(med, m), e = cross(q[4], m), b = cross(q[0], m), p = cross(F.pw, m);
-        return `<tr><td>${fmt(m)} kg${m === F.goal ? " (cel)" : ""}</td><td>${a ? dd(a) : "> 40 tyg."}</td><td>${b ? dd(b) : "> 40 tyg."} – ${e ? dd(e) : "> 40 tyg."}</td>${fc === 0 ? `<td>${p ? dd(p) : "–"}</td>` : ""}</tr>`; }).join("") + "</table></div>");
-    html(pbox, `<div class="ctl"><table><tr><th>plan ${fmt(F.pg, 1)} kg/tydz.: od</th><th>limit kcal</th><th>waga</th></tr>` +
+        return `<tr><td>${fmt(m)} kg${m === F.goal ? " (cel)" : ""}</td><td>${a ? dd(a) : "> 40 tyg."}</td><td>${b ? dd(b) : "> 40 tyg."} – ${e ? dd(e) : "> 40 tyg."}</td><td>${p ? dd(p) : "–"}</td></tr>`; }).join("") + "</table></div>");
+    html(pbox, `<div class="ctl"><table><tr><th>plan ${fmt(F.pg, 1)} kg/tydz.: od</th><th>limit kcal${F.c[fc] ? " bez cardio" : ""}</th><th>waga</th></tr>` +
       F.plan.slice(0, 4).map(([d, kc, w]) => { const t = new Date(today); t.setDate(t.getDate() + d); return `<tr><td>${dd(t)}</td><td>${fmt(kc)}</td><td>${fmt(w, 1)} kg</td></tr>`; }).join("") + "</table></div>");
     html(pbox, `<div class="note">Spalasz ok. ${fmt(F.EE)} ±${fmt(F.se)} kcal/dzień (model z Twojego jedzenia, kroków, treningów i ważeń). Prognoza to waga z trendu, bez dziennych wahań wody (±${fmt(F.rsd, 1)} kg). ${F.goal ? "" : "Cel wagi: /prognoza cel 88 w czacie. "}Tempo planu: /prognoza tempo 0,6.${F.sick ? " Teraz tryb choroby – limit na utrzymanie." : ""}</div>`);
   }
