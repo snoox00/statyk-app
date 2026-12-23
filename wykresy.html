@@ -78,7 +78,7 @@ body:not(.dz) #bg{filter:blur(7px) brightness(.72);transform:scale(1.05)}
 .sec{color:#fff;text-transform:none;letter-spacing:0;font-size:20px;font-weight:700;margin:24px 4px 10px;text-shadow:0 1px 10px rgba(5,12,30,.45)}
 .note{color:var(--hint);text-shadow:0 1px 6px rgba(5,12,30,.5)}
 #ttl{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:6px 4px 10px;text-shadow:0 2px 16px rgba(5,12,30,.45)}#ttl:empty{display:none}
-.rng{border-radius:22px;padding:4px;gap:2px;margin:0 0 12px}.dz .rng{display:none}
+.rng{border-radius:22px;padding:4px;gap:2px;margin:0 0 12px}.dz .rng,.nr .rng{display:none}
 .rng button{flex:1 0 auto;border:0;border-radius:18px;padding:7px 11px}
 .rng button.on,.chips button.on{background:rgba(255,255,255,.30);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(5,12,30,.22);font-weight:600}
 .chips button{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -107,6 +107,14 @@ input[type=range]{accent-color:#fff}
 .gc svg{margin-top:10px}
 .gc .ring{position:relative;width:118px;margin:8px auto 2px}.gc .ring svg{margin:0}.gc .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;letter-spacing:-.03em}
 .barl{display:flex;justify-content:space-between;font-size:13.5px;margin-top:11px;font-variant-numeric:tabular-nums}.barl b{font-weight:650}.barl span{color:var(--hint)}
+.ac{margin-bottom:12px}.ac:active{transform:none}.ac .t svg{width:14px;height:14px;margin:2px 0 0;fill:none;stroke:var(--hint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.ac.on .t svg{transform:rotate(180deg)}
+.av{font-size:16px;line-height:1.35;font-weight:600;margin-top:5px;overflow-wrap:anywhere}
+.ad{cursor:default}.ad h4{font-size:12.5px;font-weight:600;color:var(--hint);margin:18px 0 4px}.ad .leg{margin:0 0 4px}
+.arow{padding:7px 0}.al{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-variant-numeric:tabular-nums}.al b{font-weight:650;white-space:nowrap}.al i{font-style:normal;color:var(--hint);font-size:12px;margin-left:8px}
+.ab{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.13);margin-top:6px;flex:1}.ab i{position:absolute;top:0;bottom:0;border-radius:4px}.ab u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;border-radius:1px}
+.apr{display:flex;align-items:center;gap:10px}.apr span{font-size:12px;color:var(--hint);width:52px;text-align:right;margin-top:5px;font-variant-numeric:tabular-nums}
+.ap{font-size:13px;line-height:1.45;color:#dfe7f6;margin-top:10px}.ash{padding:14px 0 12px}.ash+.ash{border-top:1px solid var(--line)}.abig{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-top:2px}.ash .ap{margin-top:4px;color:var(--hint)}
+td.hl,b.hl{color:var(--bad);font-weight:650}.ad details{margin-top:16px}.ad summary{font-size:13px;color:var(--hint);cursor:pointer;padding:6px 0}
 .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.17);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
 </style>
 </head>
@@ -476,6 +484,10 @@ const TABS = {
        series: [{pts: P, gap: B.b === 1 ? 60 : 9, dots: true, r: 3, hol}]})];
     const vis = pts.filter((p) => p[0] >= N - range);
     stats(view, [[vis.length ? fmt(Math.max(...vis.map(val)), 1) : "–", "najlepszy (kg)"], [vis.length > 1 ? sgn(val(vis[vis.length - 1]) - val(vis[0])) : "–", "zmiana w okresie"], [String(vis.filter((p) => pr.has(p)).length), `rekordów (${vis.length} tren.)`]]);
+    if (S.LS) { const [rows, ref, v] = S.LS;  // wszystkie ćwiczenia naraz
+      html(view, `<div class="sec">Wszystkie ćwiczenia</div>`);
+      html(view, `<div class="ctl"><table><tr><th></th><th>teraz</th><th>zmiana</th></tr>${rows.map(([l, n, c, m]) => `<tr><td>${l}</td><td>${n}</td><td style="color:var(${m === "up" ? "--ok" : m === "down" ? "--amb" : m === "bad" ? "--bad" : "--fg"})">${c}</td></tr>`).join("")}</table></div>`);
+      html(view, `<div class="note">${v ? v + " " : ""}Zmiana${ref ? ` względem: ${ref}` : ""}; ±3% to zwykła zmienność.</div>`); }
     return c;
   },
   stres(view, cur) {
@@ -569,7 +581,8 @@ const I = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const ICO = {dzis: I('<path d="M3 19l6-10 4 6 2.5-4L21 19z"/><circle cx="17.5" cy="6" r="1.8"/>'), waga: I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10.5a5 5 0 0 1 7 0M12 12.5l1.6-2.6"/>'),
   sen: I('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/>'), serce: I('<path d="M12 20s-8-4.900-8-10.700A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.100 12 20 12 20z"/>'),
   dzien: I('<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21v-7h-2.500V8c0-3 1-5 2.500-5z"/>'), trening: I('<path d="M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>'),
-  sila: I('<path d="M4 18l5-6 4 3 7-9M15.500 6H20v4.500"/>'), stres: I('<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>')};
+  sila: I('<path d="M4 18l5-6 4 3 7-9M15.500 6H20v4.500"/>'), stres: I('<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>'),
+  analizy: I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>')};
 function mini(host, H, f) { const W = Math.max(60, host.clientWidth - 32), svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H}, host); f(svg, W, H); }
 function dzis(view) {
   // L = dzień ostatniej nocy z danymi (po północy i przed synchronizacją zegarka: wczoraj), Lk = dzień jedzenia
@@ -626,14 +639,47 @@ function dzis(view) {
   const c8 = card("Do łóżka", "", "sen"); html(c8, `<div class="n">${S.bedt || "–"}</div><div class="s">żeby wyspać się do ${S.wake || "9:00"}. Zwykle zasypiasz ok. ${hm(Math.round(mean(last(S.bd, 14).map((m) => m == null ? null : m < 720 ? m + 1440 : m)) / 15) * 15)}.</div>`);
 }
 
-const NAMES = {dzis: "Dziś", waga: "Waga", sen: "Sen", serce: "Serce", dzien: "Dzień", trening: "Trening", sila: "Siła", stres: "Stres"};
+// ---- „Analizy”: karty z wnioskiem jednym zdaniem; dotknięcie rozwija wykres (dane: analizy.py) ----
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ntxt = (s) => esc(s).replace(/(\d) (?=(?:pkt|min|kg|g|ms|kcal|h)\b)/g, "$1\u00a0").replace(/(\d)–(?=\d)/g, "$1\u2060–\u2060");  // liczba nie rozstaje się z jednostką
+const aop = new Set();
+const row2 = (l, sub, v, bar) => `<div class="arow"><div class="al"><span>${esc(l)}${sub ? `<i>${esc(sub)}</i>` : ""}</span><b>${esc(v)}</b></div>${bar}</div>`;
+const ABL = {
+  p: ([, x]) => `<div class="ap">${ntxt(x)}</div>`,
+  bars([, h, rows, mx]) { const m = mx || Math.max(1, ...rows.map((r) => r[1]));
+    return `<h4>${esc(h)}</h4>` + rows.map((r) => row2(r[0], r[3], r[2], `<div class="ab"><i style="left:0;width:${100 * r[1] / m}%;background:${r[4] ? "var(--ok)" : "linear-gradient(90deg,var(--c1),var(--c2))"}"></i></div>`)).join(""); },
+  diff([, h, rows, good]) { const lo = Math.min(0, ...rows.map((r) => r[1])), hi = Math.max(0, ...rows.map((r) => r[1])), sp = (hi - lo) || 1, z = hi > 0 ? -lo / sp * 100 : 0;  // same minusy: paski od lewej
+    return `<h4>${esc(h)}</h4>` + rows.map((r) => { const w = Math.max(1, Math.abs(r[1]) / sp * 100);
+      return row2(r[0], r[3], r[2], `<div class="ab"><i style="left:${r[1] < 0 && hi > 0 ? z - w : z}%;width:${w}%;background:var(${r[1] * good > 0 ? "--ok" : "--bad"})"></i>${lo < 0 && hi > 0 ? `<u style="left:${z}%"></u>` : ""}</div>`); }).join(""); },
+  tab: ([, h, cols, rows, hl]) => `<h4>${esc(h)}</h4><table><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>` +
+    rows.map((r, i) => `<tr>${r.map((c, j) => `<td${(hl || []).some((q) => q[0] === i && q[1] === j) ? ' class="hl"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("") + "</table>",
+  pair: ([, h, good, bad, rows]) => `<h4>${esc(h)}</h4><div class="leg"><span><i style="background:var(--ok)"></i>${esc(good)}</span><span><i style="background:var(--bad)"></i>${esc(bad)}</span></div>` +
+    rows.map(([l, a, n, b, m]) => row2(l, "", "", [[a, n, "--ok"], [b, m, "--bad"]].map(([x, y, c]) => `<div class="apr"><div class="ab"><i style="left:0;width:${100 * x / y}%;background:var(${c})"></i></div><span>${x} z ${y}</span></div>`).join(""))).join(""),
+  shift: ([, rows]) => rows.map(([n, d, a, b, w, ctx]) => `<div class="ash"><div class="al"><span>${esc(n)}<i>od ${esc(d)}</i></span><b style="color:var(${w === "lepiej" ? "--ok" : w === "gorzej" ? "--bad" : "--hint"})">${esc(w)}</b></div><div class="abig">${esc(a)} → ${esc(b)}</div>${ctx.length ? `<div class="ap">W tym samym czasie: ${ctx.map(esc).join("; ")}.</div>` : ""}</div>`).join(""),
+  meter: ([, x, t, s]) => { const m = Math.max(x, t) * 1.25; return `<div class="arow"><div class="al"><span>${esc(s)}</span></div><div class="ab"><i style="left:0;width:${100 * x / m}%;background:var(${x >= t ? "--amb" : "--ok"})"></i><u style="left:${100 * t / m}%"></u></div></div>`; },
+};
+function analizy(view) {
+  let g = null;
+  S.A.forEach((c) => {
+    if (c.g !== g) { g = c.g; html(view, `<div class="sec">${esc(g)}</div>`); }
+    const e = html(view, `<div class="gc ac"><div class="t">${esc(c.t)}<svg viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></div><div class="av">${ntxt(c.v)}</div><div class="ad"></div></div>`);
+    const ad = e.querySelector(".ad");
+    const show = (on) => { e.classList.toggle("on", on);
+      ad.innerHTML = on ? c.b.map((b) => ABL[b[0]] ? ABL[b[0]](b) : "").join("") + (c.m ? `<details><summary>Jak to liczę</summary><div class="ap">${esc(c.m)}</div></details>` : "") : ""; };
+    show(aop.has(c.t));
+    e.onclick = (ev) => { if (ev.target.closest(".ad")) return; const on = !aop.has(c.t); on ? aop.add(c.t) : aop.delete(c.t); show(on); haptic(); };
+  });
+}
+
+const NAMES = {dzis: "Dziś", waga: "Waga", sen: "Sen", serce: "Serce", dzien: "Dzień", trening: "Trening", sila: "Siła", stres: "Stres", analizy: "Analizy"};
 function draw() {
   const y0 = scrollY;
-  document.body.classList.toggle("dz", tab === "dzis"); document.getElementById("ttl").textContent = tab === "dzis" ? "" : NAMES[tab];
+  document.body.classList.toggle("dz", tab === "dzis"); document.body.classList.toggle("nr", tab === "analizy"); document.getElementById("ttl").textContent = tab === "dzis" ? "" : NAMES[tab];
   document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.t === tab; b.classList.toggle("on", on); if (on) { const t = b.parentNode; t.scrollLeft = Math.max(0, b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2); } });
   document.querySelectorAll("#rng button").forEach((b) => b.classList.toggle("on", +b.dataset.r === range));
   const view = document.getElementById("view"); view.style.minHeight = view.offsetHeight + "px"; view.innerHTML = "";
   if (tab === "dzis") { dzis(view); view.style.minHeight = ""; scrollTo(0, y0); return; }
+  if (tab === "analizy") { analizy(view); view.style.minHeight = ""; scrollTo(0, y0); return; }
   const info = document.createElement("div"); info.className = "info"; view.appendChild(info);
   const cur = {k: null};
   const charts = TABS[tab](view, cur);
@@ -681,8 +727,9 @@ load().then((s) => {
   S = s; if (S.bg) background(S.bg).catch((e) => console.log(e)); T0 = new Date(S.s + "T12:00:00"); N = S.w.length;
   document.getElementById("load").remove();
   range = Math.min(90, N);
+  if (/[&?]t=analizy\b/.test(window.H0 || location.hash) && (S.A || []).length) tab = "analizy";  // przycisk z /analiza
   const tabs = document.getElementById("tabs");
-  for (const k in NAMES) { if ((k === "trening" && !S.C) || (k === "stres" && !S.sd)) continue; const b = document.createElement("button"); b.innerHTML = (ICO[k] || "") + `<span>${NAMES[k]}</span>`; b.dataset.t = k; b.onclick = () => { if (tab !== k) scrollTo(0, 0); tab = k; draw(); }; tabs.appendChild(b); }
+  for (const k in NAMES) { if ((k === "trening" && !S.C) || (k === "stres" && !S.sd) || (k === "analizy" && !(S.A || []).length)) continue; const b = document.createElement("button"); b.innerHTML = (ICO[k] || "") + `<span>${NAMES[k]}</span>`; b.dataset.t = k; b.onclick = () => { if (tab !== k) scrollTo(0, 0); tab = k; draw(); }; tabs.appendChild(b); }
   const rng = document.getElementById("rng");
   const R = [[30, "30 dni"], [90, "90 dni"], [182, "6 mies."], [365, "rok"]].filter(([r]) => r < N).concat([[N, "całość"]]);
   for (const [r, t] of R) { const b = document.createElement("button"); b.textContent = t; b.dataset.r = r; b.onclick = () => { range = r; draw(); }; rng.appendChild(b); }
@@ -692,7 +739,7 @@ load().then((s) => {
     if (FS) openFS(FS.o, FS.title);
     if (innerWidth !== lw) { lw = innerWidth; draw(); }  // sama zmiana wysokości (pasek Telegrama) nie przerysowuje
   }, 150); });
-}).catch((e) => { const l = document.getElementById("load"); l && l.remove(); document.getElementById("err").textContent = "Nie udało się wczytać danych. Otwórz wykresy jeszcze raz z bota (/wykresy)."; console.log(e); });
+}).catch((e) => { const l = document.getElementById("load"); l && l.remove(); document.getElementById("err").textContent = "Nie udało się wczytać danych. Otwórz okno jeszcze raz z bota (/wykresy albo /analiza)."; console.log(e); });
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#4d6498"); tg.setBackgroundColor("#0d1a33"); tg.setBottomBarColor("#0d1a33"); } catch (e) {} tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }
 </script>
 </body>
